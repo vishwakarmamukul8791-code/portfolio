@@ -1,15 +1,12 @@
-﻿import Navbar from "./components/Navbar"
-import Hero from "./components/Hero"
-import About from "./components/About"
-import Experience from "./components/Experience"
-import Skills from "./components/Skills"
-import Projects from "./components/Projects"
-import Contact from "./components/Contact"
-import useScrollReveal from "./hooks/useScrollReveal"
+import Navbar from './components/Navbar'
+import Hero from './components/Hero'
+import About from './components/About'
+import Experience from './components/Experience'
+import Skills from './components/Skills'
+import Projects from './components/Projects'
+import Contact from './components/Contact'
 
-function App() {
-  useScrollReveal()
-
+export default function App() {
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
@@ -20,10 +17,8 @@ function App() {
         <Projects />
         <Skills />
         <About />
-        <Contact />
       </main>
+      <Contact />
     </>
   )
 }
-
-export default App
