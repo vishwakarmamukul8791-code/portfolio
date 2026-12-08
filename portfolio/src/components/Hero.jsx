@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { leetcodeUrl, resumeUrl } from '../data/profile'
 import './Hero.css'
 
 function RetrievalIllustration() {
@@ -60,19 +61,20 @@ function RetrievalIllustration() {
   )
 }
 
-export default function Hero() {
+export default function Hero({ onShowResume }) {
   return (
     <section id="top" className="hero">
       <div className="container hero-layout">
         <div className="hero-copy">
           <p className="eyebrow"><span className="status-dot" /> AI / ML engineer at TCS</p>
-          <h1>Mukul<br /><em>Vishwakarma</em><span>.</span></h1>
-          <p className="hero-intro">I build search tools for engineers investigating software defects, and AI applications that show the evidence behind an answer.</p>
+          <h1>MUKUL</h1>
+          <p className="hero-intro">At TCS, I build tools that help engineers find similar defects and answers in banking documentation. My independent projects explore hybrid retrieval, payment agents and Python automation.</p>
           <div className="actions">
             <a className="button primary" href="#projects">Explore my work <span aria-hidden="true">↓</span></a>
-            <a className="button secondary" href="/Mukul_Resume.pdf" download>Download resume <span aria-hidden="true">↓</span></a>
+            <button className="button secondary" type="button" aria-haspopup="dialog" onClick={onShowResume}>View resume</button>
+            <a className="text-link" href={resumeUrl} download>Download resume <span aria-hidden="true">↓</span></a>
           </div>
-          <div className="hero-meta"><span>Gurugram, India</span><a href="https://github.com/vishwakarmamukul8791-code">GitHub ↗</a><a href="https://www.linkedin.com/in/mukul-s-8s677/">LinkedIn ↗</a></div>
+          <div className="hero-meta"><span>Gurugram, India</span><a href="https://github.com/vishwakarmamukul8791-code">GitHub ↗</a><a href="https://www.linkedin.com/in/mukul-s-8s677/">LinkedIn ↗</a><a href={leetcodeUrl}>LeetCode ↗</a></div>
         </div>
         <RetrievalIllustration />
       </div>

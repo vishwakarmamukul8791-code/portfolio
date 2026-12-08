@@ -1,9 +1,9 @@
 import './Experience.css'
 
 const work = [
-  ['Defect similarity search', 'I built a Flask application that finds earlier defects from a new description. BM25 and word and character TF-IDF shortlist candidates. Word2Vec and WordNet help rank the closest matches for investigation.'],
-  ['BaNCS knowledge assistant', 'I contributed to a team-built RAG assistant for banking documentation, working on contextual retrieval and the admin and end-user workflows.'],
-  ['Interface automation', 'I used Python to extract interface IDs, message direction and SQL from XML into Excel reports, and to generate XML and XSL from field mappings.'],
+  ['Defect similarity search', 'Engineers can search by defect ID or description and review the closest historical matches with a 0–100 relevance score. I built the Flask search API and a three-stage pipeline. BM25 and word/character TF-IDF shortlist 20 candidates. Word2Vec, WordNet and summary-weighted scoring help rank the top five, with weak matches filtered out.'],
+  ['BaNCS knowledge assistant', 'Our team built a RAG assistant for people working with TCS BaNCS documentation. I developed admin controls for reviewing active users and timestamped question history, and for disabling access. I also contributed to the user question workflow and manually checked generated answers against the documentation.'],
+  ['Interface automation', 'I automated the extraction of interface IDs, message direction, SQL and fixed-size field values from XML into Excel reports. Conditional mappings generated XML and Excel outputs, and a separate conversion generated XSL from Excel data.'],
 ]
 
 export default function Experience() {

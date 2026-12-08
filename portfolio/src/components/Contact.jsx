@@ -1,3 +1,4 @@
+import { leetcodeUrl } from '../data/profile'
 import './Contact.css'
 
 export default function Contact() {
@@ -8,7 +9,7 @@ export default function Contact() {
         <p className="contact-copy">I’m open to AI/ML and Generative AI engineering roles.</p>
         <a className="contact-mail" href="mailto:vishakarmamukul8791@gmail.com">vishakarmamukul8791@gmail.com ↗</a>
         <div className="contact-footer">
-          <div><a href="https://github.com/vishwakarmamukul8791-code">GitHub ↗</a><a href="https://www.linkedin.com/in/mukul-s-8s677/">LinkedIn ↗</a><a href="https://leetcode.com/u/Mukul863024/">LeetCode ↗</a></div>
+          <div><a href="https://github.com/vishwakarmamukul8791-code">GitHub ↗</a><a href="https://www.linkedin.com/in/mukul-s-8s677/">LinkedIn ↗</a><a href={leetcodeUrl}>LeetCode ↗</a></div>
           <a href="#top">Back to top ↑</a>
         </div>
       </div>

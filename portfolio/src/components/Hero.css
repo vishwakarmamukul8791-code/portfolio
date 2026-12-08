@@ -1,8 +1,6 @@
 .hero {padding:clamp(52px,7vw,102px) 0; scroll-margin-top:70px}
 .hero-layout {display:grid; grid-template-columns:1.05fr 1fr; align-items:center; gap:clamp(28px,5vw,84px)}
 .hero h1 {font-family:Georgia,'Times New Roman',serif; font-size:clamp(68px,7.4vw,112px); font-weight:400; letter-spacing:-.08em; line-height:.93; margin:26px 0}
-.hero h1 em {font-weight:400; letter-spacing:-.083em}
-.hero h1 > span {color:var(--rust)}
 .hero-intro {max-width:49ch; font-size:clamp(16px,1.35vw,19px); line-height:1.65; color:var(--muted)}
 .status-dot,.art-light {height:8px; width:8px; display:inline-block; border-radius:50%; background:#487354}
 .hero-meta,.actions {display:flex; align-items:center; gap:14px; flex-wrap:wrap}
