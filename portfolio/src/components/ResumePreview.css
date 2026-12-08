@@ -15,5 +15,5 @@ body:has(.resume-dialog[open]) {overflow: hidden}
 .resume-bar, .resume-links {display: flex; align-items: center; gap: 16px; flex-wrap: wrap}
 .resume-bar {justify-content: space-between}
 .resume-bar h2 {font-size: clamp(24px, 3.4vw, 38px); letter-spacing: -.04em}
-.resume-document {flex: 1; width: 100%; min-height: 0; border: 1px solid var(--border); background: white}
-.resume-document p {padding: 16px}
+.resume-document {flex: 1; width: 100%; min-height: 0; overflow: auto; border: 1px solid var(--border); background: white}
+.resume-document img {display: block; width: 100%; height: auto}

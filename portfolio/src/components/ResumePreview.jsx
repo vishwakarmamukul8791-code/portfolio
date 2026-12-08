@@ -17,9 +17,11 @@ export default function ResumePreview({ dialogRef, visible, onClose }) {
         <a className="text-link" href={resumeUrl} target="_blank" rel="noreferrer">Open PDF in a new tab ↗</a>
         <a className="text-link" href={resumeUrl} download>Download PDF ↓</a>
       </div>
-      {visible && <object className="resume-document" data={resumeUrl} type="application/pdf" aria-label="MUKUL's AI/ML resume">
-        <p>Your browser can open the resume in a separate tab. <a className="text-link" href={resumeUrl} target="_blank" rel="noreferrer">View PDF ↗</a></p>
-      </object>}
+      {visible && (
+        <div className="resume-document" role="region" aria-label="Resume page" tabIndex={0}>
+          <img src="/resume-preview.webp" alt="MUKUL's one-page AI/ML resume. The accessible PDF is available above." />
+        </div>
+      )}
     </dialog>
   )
 }
