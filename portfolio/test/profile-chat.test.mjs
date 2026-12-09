@@ -74,5 +74,8 @@ test('returns a grounded model answer with server-validated citations', async ()
   for (const output of [{ answer: '', citations: [] }, { answer: 'Unsupported', citations: [999] }]) {
     assert.deepEqual((await answerQuestion(ask, q, [], async () => output)).sources, [])
   }
-  await assert.rejects(() => answerQuestion(ask, q, [], async () => { throw new Error('Provider offline') }))
+  const offline = async () => { throw new Error('Provider offline') }
+  assert.equal((await answerQuestion(ask, q, [], offline)).mode, 'excerpt')
+  assert.deepEqual((await answerQuestion(ask, 'Who is Aakash?', [], offline)).sources, [])
+  await assert.rejects(() => answerQuestion(ask, 'Does Mukul use Python?', [], offline))
 })

@@ -29,19 +29,31 @@ export async function generateAnswer(question, previousTopics, passages) {
   return JSON.parse(completion.choices?.[0]?.message?.content)
 }
 
+// Only these unambiguous questions can show excerpts during a provider outage.
+const offlineQuestions = new Set(['who is mukul', 'what did mukul build at tcs', 'what are his technical skills', 'what are mukul’s technical skills', 'where is mukul from', 'how does resolveiq work', 'how does paypilot work'])
+
+function sourcesFor(passages) {
+  return [...new Set(passages.map(passage => passage.source + ' · ' + passage.section))]
+}
+
 export async function answerQuestion(search, question, previous, generate = generateAnswer) {
   const result = search(question, previous)
   const empty = { message: result.message || 'I couldn’t find an answer about that in the portfolio sources.', sources: [], groups: result.groups }
   if (!result.passages.length) return empty
-  const output = await generate(question, previous, result.passages)
+  let output
+  try {
+    output = await generate(question, previous, result.passages)
+  } catch (error) {
+    if (!offlineQuestions.has(question.trim().toLowerCase().replace(/[?!.]+$/, ''))) throw error
+    const count = result.groups.includes('skills') ? 7 : 1
+    const excerpts = result.passages.slice(0, count)
+    return { message: excerpts.map(p => p.text).join('\n').trim(), sources: sourcesFor(excerpts), groups: result.groups, mode: 'excerpt' }
+  }
   if (!output || typeof output.answer !== 'string' || !output.answer.trim() || output.answer.length > 1500 ||
       !Array.isArray(output.citations) || !output.citations.length ||
       !output.citations.every(id => Number.isInteger(id) && id >= 0 && id < result.passages.length)) {
     return { ...empty, groups: [] }
   }
-  const sources = [...new Set(output.citations.map(id => {
-    const passage = result.passages[id]
-    return passage.source + ' · ' + passage.section
-  }))]
+  const sources = sourcesFor(output.citations.map(id => result.passages[id]))
   return { message: output.answer.trim(), sources, groups: result.groups, mode: 'model' }
 }
