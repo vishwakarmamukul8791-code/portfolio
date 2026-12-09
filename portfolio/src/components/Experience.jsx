@@ -1,51 +1,20 @@
-import "./Experience.css"
+import './Experience.css'
 
-const bullets = [
-  "Built a defect similarity search application from scratch using Python and Flask to find relevant historical defects from CSV records.",
-  "Implemented three-stage filtering with BM25, word and character TF-IDF, Word2Vec, and WordNet for lexical shortlisting, semantic reranking, and final similarity scoring.",
-  "Built Python automation to extract interface metadata, including interface IDs and incoming/outgoing direction, from XML into Excel.",
-  "Implemented conditional XML transformations that generate both XML and Excel outputs from source interface data.",
+const work = [
+  ['Defect similarity search', 'Engineers can search by defect ID or description and review the closest historical matches with a 0–100 relevance score. I built the Flask search API and a three-stage pipeline. BM25 and word/character TF-IDF shortlist 20 candidates. Word2Vec, WordNet and summary-weighted scoring help rank the top five, with weak matches filtered out.'],
+  ['BaNCS knowledge assistant', 'Our team built a RAG assistant for people working with TCS BaNCS documentation. I developed admin controls for reviewing active users and timestamped question history, and for disabling access. I also contributed to the user question workflow and manually checked generated answers against the documentation.'],
+  ['Interface automation', 'I automated the extraction of interface IDs, message direction, SQL and fixed-size field values from XML into Excel reports. Conditional mappings generated XML and Excel outputs, and a separate conversion generated XSL from Excel data.'],
 ]
-const scope = ["NLP search", "Python", "XML / Excel"]
 
 export default function Experience() {
   return (
-    <section id="experience" className="section experience">
-      <div className="container">
-        <div className="section-header">
-          <div>
-            <span className="section-eyebrow">Experience</span>
-            <h2 className="section-heading">Search and automation at TCS.</h2>
-          </div>
-          <p className="section-intro">
-            Built NLP search and interface-data automation applications from scratch,
-            with a focus on practical enterprise workflows.
-          </p>
+    <section id="experience" className="section">
+      <div className="container split">
+        <div><p className="eyebrow">Experience</p><h2>At TCS.</h2><p className="side-note">June 2025 – present<br />Gurugram, India</p></div>
+        <div className="work">
+          <h3>Product Engineer (AI/ML)</h3><p className="employer">Tata Consultancy Services · Financial Services</p>
+          <dl>{work.map(([name, detail]) => <div key={name}><dt>{name}</dt><dd>{detail}</dd></div>)}</dl>
         </div>
-
-        <article className="experience__card">
-          <div className="experience__rail">
-            <span className="experience__current">Current role</span>
-            <span className="experience__dates">Jun 2025 — Present</span>
-          </div>
-
-          <div className="experience__body">
-            <div className="experience__header">
-              <div>
-                <h3 className="experience__role">Product Engineer — AI/ML</h3>
-                <p className="experience__org">Tata Consultancy Services (TCS)</p>
-              </div>
-
-              <div className="experience__scope" aria-label="Role focus">
-                {scope.map((item) => <span key={item}>{item}</span>)}
-              </div>
-            </div>
-
-            <ul className="experience__bullets">
-              {bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
-            </ul>
-          </div>
-        </article>
       </div>
     </section>
   )
