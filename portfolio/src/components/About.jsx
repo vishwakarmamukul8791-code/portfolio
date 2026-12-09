@@ -10,7 +10,7 @@ export default function About() {
           <p className="about-copy">In my own projects I explore that question through hybrid retrieval, cited answers and evaluations. I also build agent workflows where a person can review a proposed action before it runs.</p>
           <h3 className="study-heading">Education</h3>
           <ul className="study">
-            <li><div><strong>Master of Computer Applications</strong><small>Uttaranchal University, Dehradun</small></div><span>2026–2028 · Expected</span></li>
+            <li><div><strong>Master of Computer Applications</strong><small>Uttaranchal University, Dehradun</small></div><span>2026–2028</span></li>
             <li><div><strong>Bachelor of Computer Applications</strong><small>Uttaranchal University, Dehradun</small></div><span>2021–2024</span></li>
           </ul>
           <h3 className="study-heading certifications-heading">Certifications</h3>
