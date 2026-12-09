@@ -12,6 +12,7 @@
     "predev": "node scripts/build-profile-index.mjs"
   },
   "dependencies": {
+    "@google/genai": "^3.8.0",
     "@vercel/oidc": "^5.0.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

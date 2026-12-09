@@ -1,7 +1,7 @@
 const ignore = new Set(('a an the is are was be been being have has had do does did his her he she you your it its this that those there they them at and or of for with about to in from on by me my i mukul what who which where when how why explain tell show give list some any describe know knows use uses used using work worked experience technical details detail more please can could would should hai hain kya ka ke ki bata batao mein kis ne kaunsa').split(' '))
 
 function terms(text) {
-  return [...new Set(text.toLowerCase().replaceAll('tf-idf', 'tfidf').match(/[a-z0-9]+(?:@[a-z0-9]+)?/g) || [])]
+  return [...new Set(text.toLowerCase().replace(/['’]s\b/g, '').replaceAll('tf-idf', 'tfidf').match(/[a-z0-9]+(?:@[a-z0-9]+)?/g) || [])]
     .filter(t => !ignore.has(t))
     .map(t => t.length > 4 && t.endsWith('s') ? t.slice(0, -1) : t)
 }
@@ -17,6 +17,9 @@ export function readNotes(markdown) {
     }))
   })
 }
+
+// These words can describe a question without naming a skill, person or claim.
+const questionWords = new Set(('skill skillset toolkit stack tech technology technologie tool project professional background role job build built know known list share overview summary describe tell name current key main core relevant include including mention capability area programming expertise competency resume portfolio please detail also their language kaun bataiye bataiyein btao dikhao mujhe bare baare kaunse konsi apne').split(' '))
 
 function topicOf(row) {
   const text = (row.topic + ' ' + row.text).toLowerCase()
@@ -48,7 +51,7 @@ function requestedTopics(q) {
   if (/certif|nptel|claude|achievement/.test(q)) return ['certifications']
   if (tcs) return ['tcs','defect','bancs','tcs-payment']
   if (/project/.test(q)) return ['projects','resolveiq','paypilot']
-  if (/skill|tech(nology|nologies|nical)? stack|toolkit|programming language|framework/.test(q)) return ['skills']
+  if (/skill|\btech(?:nology|nologies)?\b|technical stack|toolkit|programming language|framework/.test(q)) return ['skills']
   if (/experience|background|summary|introduc|overview|who (?:is|are) (?:mukul|he|you)\b|what does .* do|about mukul|what.*built/.test(q)) return ['profile','tcs','projects']
   return []
 }
@@ -88,11 +91,12 @@ export function createSearch(rows) {
     if (privateQuestion.test(q)) return { ...fallback, message: 'I can share Mukul’s hometown and public professional background. Other personal details are outside this chat.' }
     if (hometownQuestion.test(q)) {
       const passages = documents.filter(row => row.group === 'hometown').slice(0, 1)
-      return { passages, groups: [], message: passages.length ? '' : 'Mukul hasn’t listed his hometown here.' }
+      const canQuote = terms(q).every(t => ['home','hometown','town','originally','native','place','grew','up','kahan','kahaan','se'].includes(t))
+      return { passages, canQuote, groups: [], message: passages.length ? '' : 'Mukul hasn’t listed his hometown here.' }
     }
     let groups = requestedTopics(q)
     const focusWords = terms(q).filter(t => !['skill','project','tcs','role','personal','independent','stack','tool','technology','technologie'].includes(t))
-    if (previous.length && followUp.test(q) && (!groups.length || groups[0] === 'skills')) groups = previous
+    if (previous.length && !/\bmukul\b/.test(q) && followUp.test(q) && (!groups.length || groups[0] === 'skills')) groups = previous
     if (/evaluat|benchmark|accuracy|metric/.test(q)) focusWords.push('labeled', 'hit@1', 'mrr@5')
     if (/stack|technolog|built with/.test(q)) focusWords.push('stack')
     const candidates = documents.filter(row => row.group !== 'hometown' && (!groups.length || groups.includes(row.group)))
@@ -113,9 +117,15 @@ export function createSearch(rows) {
     const querySpecifics = focusWords.filter(t => !['tool', 'know', 'current', 'build', 'built', 'job', 'long', 'responsibilitie', 'tata', 'company', 'career', 'coding', 'professional', 'stack'].includes(t))
     if (/^(does|did|has|is|can)\b/.test(q) && querySpecifics.length && !ranked.some(r => r.match > 0)) return fallback
     const top = ranked[0].score
-    const count = groups[0] === 'skills' && focusWords.every(t => t === 'stack') ? 7 : 3
+    const skillOverview = groups[0] === 'skills' && focusWords.every(t => questionWords.has(t))
+    const count = skillOverview ? candidates.length : 3
     const passages = ranked.filter(r => r.score >= Math.max(1, top * 0.42)).slice(0, count).map(r => r.row)
     if (!passages.length) return fallback
-    return { passages, groups: groups.length ? groups : [passages[0].group], message: '' }
+    // An outage may only surface verbatim evidence when it covers the words
+    // identifying the question's subject. An unfamiliar name must not inherit this profile.
+    const queryTerms = terms(q)
+    const canQuote = queryTerms.every(t => questionWords.has(t) ||
+      passages.some(row => row.words.includes(t) || row.titleWords.includes(t) || row.group === t))
+    return { passages, canQuote, groups: groups.length ? groups : [passages[0].group], message: '' }
   }
 }

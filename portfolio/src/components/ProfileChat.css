@@ -28,6 +28,7 @@ body:has(.ask-dialog[open]) {overflow: hidden}
 .ask-question, .ask-answer {margin: 3px 0 14px; padding: 10px 13px; border-radius: 9px; overflow-wrap: anywhere}
 .ask-question {background: #302a29; color: white; margin-left: 34px; width: fit-content; max-width: 90%; justify-self: end}
 .ask-answer {background: #ece7df; margin-right: 12px}
+.ask-answer p {white-space: pre-line}
 .ask-answer p + p {margin-top: 7px}
 .ask-sources {display: block; margin-top: 9px; font: 10px/1.5 var(--font-mono); color: #6c5144}
 .ask-input {display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border)}

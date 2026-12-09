@@ -63,9 +63,9 @@ The architecture diagrams are simplified project overviews, not live system-stat
 
 ## Portfolio chatbot
 
-The React client sends questions to `POST /api/chat`. The server retrieves professional excerpts from the public PDF and approved notes, then asks Gemini to answer using those excerpts. Questions about another person receive a scope response. The server validates citation IDs before showing a generated answer.
+The React client sends questions to `POST /api/chat`. The server retrieves professional excerpts from the public PDF and approved notes, then asks Gemini to answer using those excerpts. Questions about another person receive a scope response. The server validates citation IDs before showing a generated answer. When the model is unavailable, supported questions such as “mukul technical skills” return cited source excerpts.
 
-Set `GEMINI_API_KEY` in the portfolio project's Vercel Production environment for direct Gemini access, then redeploy. A Vercel AI Gateway key (`AI_GATEWAY_API_KEY`) or the deployment's OIDC identity can also authenticate with AI Gateway. For local development, put the chosen key in `portfolio/.env.local` and run `npm run dev`. Keep credentials server-side. The resume and the rest of the website also work when the model is unavailable.
+Set `GEMINI_API_KEY` in the portfolio project's Vercel Production environment for direct Gemini access, then redeploy. A Vercel AI Gateway key (`AI_GATEWAY_API_KEY`) or the deployment's OIDC identity can also authenticate with AI Gateway. For local development, copy `portfolio/.env.example` to `portfolio/.env.local`, set the key there and run `npm run dev`. The official Google Gen AI SDK reads the server’s configured key on each request. Keep credentials server-side. The resume and the rest of the website also work when the model is unavailable.
 
 ## Project Structure
 

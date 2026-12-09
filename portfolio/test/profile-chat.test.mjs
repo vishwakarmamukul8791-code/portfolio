@@ -77,5 +77,18 @@ test('returns a grounded model answer with server-validated citations', async ()
   const offline = async () => { throw new Error('Provider offline') }
   assert.equal((await answerQuestion(ask, q, [], offline)).mode, 'excerpt')
   assert.deepEqual((await answerQuestion(ask, 'Who is Aakash?', [], offline)).sources, [])
-  await assert.rejects(() => answerQuestion(ask, 'Does Mukul use Python?', [], offline))
+  assert.match((await answerQuestion(ask, 'Does Mukul use Python?', [], offline)).message, /Python/)
+})
+
+test('skills can be requested in ordinary English or Hinglish while Gemini is unavailable', async () => {
+  const unavailable = async () => { throw new Error('Provider unavailable') }
+  for (const question of ['mukul technical skills', "Mukul's technical skills?", 'Mukul ki technical skills batao', 'List his core skills', 'What technologies does Mukul use?']) {
+    const reply = await answerQuestion(ask, question, [], unavailable)
+    assert.equal(reply.mode, 'excerpt', question)
+    assert.deepEqual(reply.sources, ['Resume · Technical skills'])
+    for (const skill of ['Python', 'LangChain', 'BM25', 'FastAPI', 'Qdrant']) assert.ok(reply.message.includes(skill), question)
+  }
+  for (const question of ['Aakash technical skills', 'What skills does Aakash have?', 'Where is Aakash from?', 'Does Mukul use Kubernetes?', 'Mukul salary and skills']) {
+    assert.deepEqual((await answerQuestion(ask, question, [], unavailable)).sources, [], question)
+  }
 })

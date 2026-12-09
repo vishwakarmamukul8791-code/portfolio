@@ -69,7 +69,6 @@ export default function ProfileChat() {
           {messages.map((item, index) => item.question
             ? <p className="ask-question" key={index}>{item.question}</p>
             : <div className="ask-answer" key={index}>
-                {item.answer.mode === 'excerpt' && <small>Showing source excerpts while the AI is offline.</small>}
                 {item.answer.message && <p>{item.answer.message}</p>}
                 {item.answer.sources?.length > 0 && <small className="ask-sources">{item.answer.sources.join(' / ')}</small>}
               </div>
