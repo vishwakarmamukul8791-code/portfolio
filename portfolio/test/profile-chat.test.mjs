@@ -16,6 +16,13 @@ test('indexes the actual PDF, excluding its contact header', () => {
   assert.match(answerText(ask('What are his qualifications?')), /Uttaranchal/)
 })
 
+test('serves current skills, certifications and scoped project metrics', () => {
+  assert.match(answerText(ask('Which database skill does Mukul list? MySQL?')), /MySQL/)
+  assert.match(answerText(ask('Which NPTEL database certificate does he have?')), /Data Base Management System/)
+  assert.match(answerText(ask('How many PayPilot agent-workflow test cases are there?')), /46/)
+  assert.doesNotMatch(JSON.stringify(resume), /PostgreSQL|Build with Codex/)
+})
+
 test('distinguishes employment from independent projects', () => {
   const tcs = answerText(ask('Which human approval API did Mukul implement at TCS?'))
   assert.match(tcs, /implemented the human-approval API/)

@@ -17,8 +17,8 @@ export default function About() {
           <ul className="study">
             <li><strong>Claude Certified Architect – Professional</strong></li>
             <li><strong>Claude Certified Developer – Foundations</strong></li>
-            <li><strong>Build with Codex</strong><span>GeeksforGeeks in collaboration with OpenAI</span></li>
-            <li><strong>Data Structure and Algorithms Using Java</strong><span>NPTEL · Elite, 72%</span></li>
+            <li><strong>Data Structure and Algorithms Using Java</strong><span>NPTEL · IIT Kharagpur · Elite, 72%</span></li>
+            <li><strong>Data Base Management System</strong><span>NPTEL</span></li>
           </ul>
         </div>
       </div>

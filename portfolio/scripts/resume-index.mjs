@@ -7,11 +7,11 @@ export async function readResume() {
   const bytes = await readFile(new URL('../public/Mukul_Resume.pdf', import.meta.url))
   const { text } = await extractText(new Uint8Array(bytes))
   const rows = []
-  const sections = ['SUMMARY', 'TECHNICAL SKILLS', 'EXPERIENCE', 'PROJECTS', 'EDUCATION', 'CERTIFICATIONS AND ACHIEVEMENTS']
+  const sections = ['SUMMARY', 'TECHNICAL SKILLS', 'EXPERIENCE', 'PROJECTS', 'EDUCATION', 'CERTIFICATIONS', 'CERTIFICATIONS AND ACHIEVEMENTS']
   const parts = text.join('\n').split(/^([A-Z][A-Z &/-]{2,})[ \t]*$/gm)
   const titles = {
     SUMMARY: 'Profile', 'TECHNICAL SKILLS': 'Technical skills', EXPERIENCE: 'TCS experience',
-    PROJECTS: 'Projects', EDUCATION: 'Education', 'CERTIFICATIONS AND ACHIEVEMENTS': 'Certifications',
+    PROJECTS: 'Projects', EDUCATION: 'Education', CERTIFICATIONS: 'Certifications', 'CERTIFICATIONS AND ACHIEVEMENTS': 'Certifications',
   }
   for (let i = 1; i < parts.length; i += 2) {
     const section = parts[i]
@@ -24,7 +24,7 @@ export async function readResume() {
       let label = titles[section]
       if (section === 'PROJECTS') {
         const [project, stack] = (lines.shift() || '').split(/\s+Stack:/)
-        label = project
+        label = project.replace(/\s+(?:Demo\s+)?GitHub$/, '')
         if (stack?.trim()) lines.push('Technology stack — ' + stack.trim() + '.')
       }
       for (const line of lines) {

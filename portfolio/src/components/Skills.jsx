@@ -3,7 +3,7 @@ import './Skills.css'
 const groups = [
   ['Retrieval & evaluation', ['BM25', 'TF-IDF', 'Word2Vec', 'FAISS', 'pgvector', 'RRF', 'Cross-encoder reranking', 'Hit@K', 'MRR@5', 'NLTK', 'scikit-learn']],
   ['Generative & agentic AI', ['RAG', 'Gemini', 'LangGraph', 'Chunk overlap', 'Embeddings', 'Dense retrieval', 'Grounded generation', 'Tool calling', 'Human approval']],
-  ['Backend & data', ['Python', 'Flask', 'FastAPI', 'PostgreSQL', 'SQL', 'pandas', 'XML']],
+  ['Backend & data', ['Python', 'Flask', 'FastAPI', 'MySQL', 'SQL', 'pandas', 'XML']],
   ['Application development', ['Java', 'React', 'Git', 'Pytest']],
 ]
 

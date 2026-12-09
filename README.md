@@ -18,7 +18,7 @@ A full-stack RAG application for investigating IT incidents against a knowledge 
 - Confidence-gated Gemini answers with source citations
 - Role-based access and investigation history
 
-**Stack:** Python, FastAPI, React, Gemini, SentenceTransformers, BM25, FAISS, PostgreSQL, pgvector, Supabase, Docker.
+**Stack:** Python, FastAPI, React, Gemini, SentenceTransformers, BM25, FAISS, pgvector, Supabase.
 
 [Repository](https://github.com/vishwakarmamukul8791-code/resolveiq-platform) · [Architecture](https://github.com/vishwakarmamukul8791-code/resolveiq-platform#rag-pipeline) · [Demo](https://resolveiq-five.vercel.app)
 
@@ -32,7 +32,7 @@ A fake-money payment simulation demonstrating natural-language intent handling w
 - Idempotent payment execution and transactional ledger updates
 - Session-isolated data and visible agent decision traces
 
-**Stack:** Python, FastAPI, React, LangGraph, optional Gemini integration, SQLAlchemy, SQLite, PostgreSQL, Pytest.
+**Stack:** Python, FastAPI, React, LangGraph, optional Gemini integration, Pydantic, SQLAlchemy, Pytest.
 
 [Repository](https://github.com/vishwakarmamukul8791-code/paypilot-ai) · [Architecture](https://github.com/vishwakarmamukul8791-code/paypilot-ai/blob/main/docs/ARCHITECTURE.md)
 
@@ -42,7 +42,8 @@ A fake-money payment simulation demonstrating natural-language intent handling w
 - Interactive architecture selector for both projects
 - Custom SVG project icons and diagrams
 - Technology stacks and repository links
-- Downloadable resume
+- Resume preview and PDF download
+- Ask about Mukul retrieves answers from the resume and approved portfolio notes
 - Responsive desktop and mobile layouts
 - Keyboard navigation, visible focus indicators, and a skip link
 - Reduced-motion support
@@ -137,6 +138,7 @@ npm run preview
 | Content                                 | File                                         |
 | --------------------------------------- | -------------------------------------------- |
 | Project descriptions, stacks, and links | `portfolio/src/data/projects.js`             |
+| Chatbot source for project context and hometown | `portfolio/src/data/portfolio-notes.md` |
 | Professional experience                 | `portfolio/src/components/Experience.jsx`    |
 | Homepage introduction                   | `portfolio/src/components/Hero.jsx`          |
 | Technical skills                        | `portfolio/src/components/Skills.jsx`        |
@@ -179,8 +181,7 @@ When automatic deployments are enabled for the connected GitHub branch, pushing 
 
 ## Contact
 
-- [Email](mailto:mmukul8791@gmail.com)
+- [Email](mailto:vishwakarmamukul8791@gmail.com)
 - [LinkedIn](https://www.linkedin.com/in/mukul-s-8s677)
 - [GitHub](https://github.com/vishwakarmamukul8791-code)
 - [LeetCode](https://leetcode.com/u/Mukul863024/)
-

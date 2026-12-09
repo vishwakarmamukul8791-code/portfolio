@@ -22,7 +22,7 @@ function topicOf(row) {
   const text = (row.topic + ' ' + row.text).toLowerCase()
   if (row.topic === 'Technical skills') return 'skills'
   if (row.topic === 'Independent projects') return 'projects'
-  if (row.topic === 'TCS payment workflow') return 'tcs-payment'
+  if (row.topic === 'TCS payment workflow' || (row.topic === 'TCS experience' && /payment|human-approval/.test(row.text.toLowerCase()))) return 'tcs-payment'
   if (row.topic === 'TCS experience' && row.source === 'Portfolio notes') return 'tcs'
   if (/resolveiq|rag-based incident/.test(text)) return 'resolveiq'
   if (/paypilot|agentic payment/.test(text)) return 'paypilot'

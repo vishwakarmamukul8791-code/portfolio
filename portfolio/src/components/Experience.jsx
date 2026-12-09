@@ -1,8 +1,8 @@
 import './Experience.css'
 
 const work = [
-  ['Defect similarity search', 'Engineers can search by defect ID or description and review the closest historical matches with a 0–100 relevance score. I built the Flask search API and a three-stage pipeline. BM25 and word/character TF-IDF shortlist 20 candidates. Word2Vec, WordNet and summary-weighted scoring help rank the top five, with weak matches filtered out.'],
-  ['BaNCS knowledge assistant', 'Our team built a RAG assistant for people working with TCS BaNCS documentation. I developed admin controls for reviewing active users and timestamped question history, and for disabling access. I also contributed to the user question workflow and manually checked generated answers against the documentation.'],
+  ['Defect similarity search', 'Engineers can search by defect ID or description and review the closest historical matches with a 0–100 relevance score. I built the Flask search API, including null-data handling and structured JSON responses. BM25 and word/character TF-IDF shortlist 20 candidates. Word2Vec, WordNet and summary-weighted scoring help rank the top five, with weak matches filtered out.'],
+  ['BaNCS knowledge assistant', 'Our team built a RAG assistant for people working with TCS BaNCS documentation. I developed admin controls for reviewing active users and timestamped question history, and for disabling access. I connected retrieved passages to LLM-generated answers, contributed to the user Q&A workflow and manually checked responses against source documents.'],
   ['Payment processing workflow', [
     'I implemented the human-approval API for the team’s payment-processing workflow.',
     'For payments requiring review, the API recorded the reviewer’s decision before processing continued.',
