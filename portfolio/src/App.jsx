@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import ResumePreview from './components/ResumePreview'
+import ProfileChat from './components/ProfileChat'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import About from './components/About'
@@ -28,6 +29,7 @@ export default function App() {
         <About />
       </main>
       <Contact />
+      <ProfileChat />
       <ResumePreview dialogRef={resumeDialog} visible={viewingResume} onClose={() => setViewingResume(false)} />
     </>
   )

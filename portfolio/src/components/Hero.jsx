@@ -70,7 +70,7 @@ export default function Hero({ onShowResume }) {
           <h1>MUKUL</h1>
           <p className="hero-intro">A new bug can have a long history. At TCS, I build tools that help engineers find similar defects and trace answers to the right passage in banking documentation.</p>
           <div className="actions">
-            <a className="button primary" href="#projects">Explore my work <span aria-hidden="true">↓</span></a>
+            <a className="button primary" href="#experience">Explore my work <span aria-hidden="true">↓</span></a>
             <button className="button secondary" type="button" aria-haspopup="dialog" onClick={onShowResume}>View resume</button>
             <a className="text-link" href={resumeUrl} download>Download resume <span aria-hidden="true">↓</span></a>
           </div>

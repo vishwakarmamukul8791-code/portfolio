@@ -3,7 +3,10 @@ import './Experience.css'
 const work = [
   ['Defect similarity search', 'Engineers can search by defect ID or description and review the closest historical matches with a 0–100 relevance score. I built the Flask search API and a three-stage pipeline. BM25 and word/character TF-IDF shortlist 20 candidates. Word2Vec, WordNet and summary-weighted scoring help rank the top five, with weak matches filtered out.'],
   ['BaNCS knowledge assistant', 'Our team built a RAG assistant for people working with TCS BaNCS documentation. I developed admin controls for reviewing active users and timestamped question history, and for disabling access. I also contributed to the user question workflow and manually checked generated answers against the documentation.'],
-  ['Payment processing workflow', 'I worked with the TCS team on part of a payment-processing workflow.'],
+  ['Payment processing workflow', [
+    'I implemented the human-approval API for the team’s payment-processing workflow.',
+    'For payments requiring review, the API recorded the reviewer’s decision before processing continued.',
+  ]],
 ]
 
 export default function Experience() {
@@ -13,7 +16,7 @@ export default function Experience() {
         <div><p className="eyebrow">Experience</p><h2>At TCS.</h2><p className="side-note">June 2025 – present<br />Gurugram, India</p></div>
         <div className="work">
           <h3>Product Engineer (AI/ML)</h3><p className="employer">Tata Consultancy Services · Financial Services</p>
-          <dl>{work.map(([name, detail]) => <div key={name}><dt>{name}</dt><dd>{detail}</dd></div>)}</dl>
+          <dl>{work.map(([name, detail]) => <div key={name}><dt>{name}</dt><dd>{Array.isArray(detail) ? <ul className="work-points">{detail.map(point => <li key={point}>{point}</li>)}</ul> : detail}</dd></div>)}</dl>
         </div>
       </div>
     </section>
