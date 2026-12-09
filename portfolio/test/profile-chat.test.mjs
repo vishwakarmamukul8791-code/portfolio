@@ -11,6 +11,11 @@ const resume = await readResume()
 const ask = createSearch([...readNotes(notes), ...resume])
 const answerText = result => result.passages.map(p => p.text).join(' ')
 
+test('server evidence matches the current resume and approved notes', async () => {
+  const packaged = await readFile(new URL('../server/profile-evidence.json', import.meta.url), 'utf8')
+  assert.deepEqual(JSON.parse(packaged), [...readNotes(notes), ...resume])
+})
+
 test('indexes the actual PDF, excluding its contact header', () => {
   assert.ok(resume.length > 10)
   assert.doesNotMatch(JSON.stringify(resume), /gmail|\+91|Gurugram/)

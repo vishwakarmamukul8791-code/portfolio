@@ -1,21 +1,9 @@
-import { readFile } from 'node:fs/promises'
-import path from 'node:path'
-import { readResume } from '../scripts/resume-index.mjs'
-import { createSearch, readNotes } from '../src/data/profile-search.js'
+import evidence from '../server/profile-evidence.json' with { type: 'json' }
+import { createSearch } from '../src/data/profile-search.js'
 import { answerQuestion } from '../server/profile-answer.js'
 
 const allowedContext = new Set(['profile', 'skills', 'projects', 'tcs', 'defect', 'bancs', 'tcs-payment', 'paypilot', 'resolveiq', 'education', 'certifications', 'work', 'other-person'])
-let index
-function loadIndex() {
-  if (!index) {
-    index = Promise.all([
-      readResume(path.join(process.cwd(), 'public/Mukul_Resume.pdf')),
-      readFile(path.join(process.cwd(), 'src/data/portfolio-notes.md'), 'utf8'),
-    ]).then(([resume, notes]) => createSearch([...readNotes(notes), ...resume]))
-      .catch(error => { index = undefined; throw error })
-  }
-  return index
-}
+const search = createSearch(evidence)
 
 // Bound model use on each warm function instance. Vercel supplies the visitor IP.
 const usage = new Map()
@@ -67,12 +55,13 @@ export default async function chat(req, res) {
   const previous = Array.isArray(payload.previous) ? payload.previous.slice(0, 5).filter(item => allowedContext.has(item)) : []
   if (overLimit(req)) return send(res, 429, { message: 'Too many questions. Please try again in a minute.' })
   try {
-    const result = await answerQuestion(await loadIndex(), question, previous)
+    const result = await answerQuestion(search, question, previous)
     return send(res, 200, result)
   } catch (error) {
     // Only the provider status is safe to record. Never log prompts, headers or credentials.
     const code = /^LLM provider returned HTTP (\d{3})$/.exec(error.message)?.[1]
-    console.warn('Portfolio chat unavailable', code || 'configuration or connection')
-    return send(res, 503, { message: 'The AI assistant is temporarily unavailable. You can still view Mukul’s resume on this page.' })
+    const reason = error.code === 'MODEL_AUTH' || ['401','403'].includes(code) ? 'model_auth' : code === '402' ? 'model_credit' : code === '429' ? 'model_quota' : 'model_unavailable'
+    console.warn('Portfolio chat unavailable', reason, code || '')
+    return send(res, 503, { reason, message: 'The AI assistant is temporarily unavailable. You can still view Mukul’s resume on this page.' })
   }
 }

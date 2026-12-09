@@ -4,8 +4,8 @@ const guidance = `Answer as an assistant for Mukul's portfolio. Work only from t
 
 export async function generateAnswer(question, previousTopics, passages) {
   const directKey = process.env.GEMINI_API_KEY
-  const token = directKey || process.env.AI_GATEWAY_API_KEY || await getVercelOidcToken()
-  if (!token) throw new Error('Model credentials unavailable')
+  const token = directKey || process.env.AI_GATEWAY_API_KEY || await getVercelOidcToken().catch(() => '')
+  if (!token) throw Object.assign(new Error('Model credentials unavailable'), { code: 'MODEL_AUTH' })
   const base = directKey ? 'https://generativelanguage.googleapis.com/v1beta/openai' : 'https://ai-gateway.vercel.sh/v1'
   const model = directKey ? 'gemini-3.1-flash-lite' : 'google/gemini-3.1-flash-lite'
   const response = await fetch(base + '/chat/completions', {
@@ -43,5 +43,5 @@ export async function answerQuestion(search, question, previous, generate = gene
     const passage = result.passages[id]
     return passage.source + ' · ' + passage.section
   }))]
-  return { message: output.answer.trim(), sources, groups: result.groups }
+  return { message: output.answer.trim(), sources, groups: result.groups, mode: 'model' }
 }

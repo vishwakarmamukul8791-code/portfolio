@@ -1,7 +1,6 @@
 {
   "functions": {
     "api/chat.js": {
-      "includeFiles": "{public/Mukul_Resume.pdf,src/data/portfolio-notes.md}",
       "maxDuration": 30
     }
   }

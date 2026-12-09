@@ -1,0 +1,242 @@
+[
+  {
+    "topic": "TCS experience",
+    "section": "TCS experience",
+    "text": "MUKUL has worked as a Product Engineer in the AI/ML team at Tata Consultancy Services since June 2025. His work includes defect similarity search, the BaNCS documentation assistant and a team payment-processing workflow.",
+    "source": "Portfolio notes"
+  },
+  {
+    "topic": "Defect similarity search",
+    "section": "Defect similarity search",
+    "text": "An engineer enters a defect ID or description to find earlier defects with similar symptoms. MUKUL built a Flask API that shortlists 20 candidates, reranks them using Word2Vec and WordNet, and returns the top five matches with scores from 0 to 100. The API handles missing data and returns structured JSON.",
+    "source": "Portfolio notes"
+  },
+  {
+    "topic": "BaNCS knowledge assistant",
+    "section": "BaNCS knowledge assistant",
+    "text": "MUKUL contributed to a team-built assistant for banking documentation. He developed admin workflows for user access and question history, integrated retrieved passages into the LLM answer flow and checked generated answers against the documentation.",
+    "source": "Portfolio notes"
+  },
+  {
+    "topic": "TCS payment workflow",
+    "section": "TCS payment workflow",
+    "text": "MUKUL implemented the human-approval API for a team payment-processing workflow at TCS. For payments requiring review, the API recorded the reviewer’s decision before processing continued.",
+    "source": "Portfolio notes"
+  },
+  {
+    "topic": "Independent projects",
+    "section": "Independent projects",
+    "text": "MUKUL built ResolveIQ to investigate IT incidents using a knowledge base, and PayPilot AI to explore controlled payment execution with a LangGraph agent.",
+    "source": "Portfolio notes"
+  },
+  {
+    "topic": "ResolveIQ",
+    "section": "ResolveIQ",
+    "text": "ResolveIQ finds evidence for IT incident questions using keyword and vector search. It combines the rankings, optionally reranks candidates and gives a cited answer when the evidence is strong enough.",
+    "source": "Portfolio notes"
+  },
+  {
+    "topic": "ResolveIQ",
+    "section": "ResolveIQ",
+    "text": "On 21 labeled queries, hybrid retrieval put the expected result first in 19 cases. BM25 alone did so in 18. All 21 expected results appeared in the top five with hybrid retrieval.",
+    "source": "Portfolio notes"
+  },
+  {
+    "topic": "PayPilot AI",
+    "section": "PayPilot AI",
+    "text": "PayPilot AI is an independent payment simulator. LangGraph turns a plain-language request into structured intent and routes it through policy checks and human approval when required.",
+    "source": "Portfolio notes"
+  },
+  {
+    "topic": "PayPilot AI",
+    "section": "PayPilot AI",
+    "text": "Before a simulated debit, the backend checks the balance, limits and destination again. Idempotency prevents duplicate execution, and an audit trail records the decision.",
+    "source": "Portfolio notes"
+  },
+  {
+    "topic": "PayPilot AI",
+    "section": "PayPilot AI",
+    "text": "The agent-workflow suite includes 46 test cases. They cover approval decisions, duplicate approvals, policy limits and rollback when execution fails.",
+    "source": "Portfolio notes"
+  },
+  {
+    "topic": "Hometown",
+    "section": "Hometown",
+    "text": "MUKUL’s hometown is Najibabad, in Bijnor district, Uttar Pradesh.",
+    "source": "Portfolio notes"
+  },
+  {
+    "topic": "Profile",
+    "text": "Software Engineer with 1.5 years of experience in NLP-based information retrieval and Generative AI applications at TCS (Financial Services). Hands-on experience in RAG, hybrid search, embeddings, LLM integration and Agentic AI, with Python and Flask REST APIs for search and retrieval.",
+    "source": "Resume",
+    "section": "Profile"
+  },
+  {
+    "topic": "Technical skills",
+    "text": "Languages : Python, Java, SQL",
+    "source": "Resume",
+    "section": "Technical skills"
+  },
+  {
+    "topic": "Technical skills",
+    "text": "Generative & Agentic AI : LLMs, RAG, Prompt Engineering, LangGraph, Tool Calling, HITL, Guardrails",
+    "source": "Resume",
+    "section": "Technical skills"
+  },
+  {
+    "topic": "Technical skills",
+    "text": "NLP & Retrieval : TF-IDF, BM25, Word2Vec, Cosine Similarity, Hybrid Retrieval, RRF, Re-ranking",
+    "source": "Resume",
+    "section": "Technical skills"
+  },
+  {
+    "topic": "Technical skills",
+    "text": "Backend & Frontend : FastAPI, Flask, Pydantic, REST APIs, React.js, HTML, CSS",
+    "source": "Resume",
+    "section": "Technical skills"
+  },
+  {
+    "topic": "Technical skills",
+    "text": "Databases & Search : MySQL",
+    "source": "Resume",
+    "section": "Technical skills"
+  },
+  {
+    "topic": "Technical skills",
+    "text": "Tools : Git, GitHub, NLTK, scikit-learn, SentenceTransformers",
+    "source": "Resume",
+    "section": "Technical skills"
+  },
+  {
+    "topic": "Technical skills",
+    "text": "Concepts : Chunk overlap, dense search, embeddings, Hit@K, MRR@5, structured outputs, OOP, DSA",
+    "source": "Resume",
+    "section": "Technical skills"
+  },
+  {
+    "topic": "TCS experience",
+    "text": "Engineered a three-stage hybrid search engine for historical defect reports. Enabled searches by defect ID or description, returning a relevance score from 0 to 100 for each match.",
+    "source": "Resume",
+    "section": "TCS experience"
+  },
+  {
+    "topic": "TCS experience",
+    "text": "Shortlisted 20 candidates with BM25 and word/character TF-IDF, then reranked the candidates using Word2Vec and WordNet to return the top five historical matches using summary-weighted scoring and weak-match filtering.",
+    "source": "Resume",
+    "section": "TCS experience"
+  },
+  {
+    "topic": "TCS experience",
+    "text": "Contributed to the TCS BaNCS documentation assistant by integrating retrieval with LLM-based answer generation and manually checking responses against source documents.",
+    "source": "Resume",
+    "section": "TCS experience"
+  },
+  {
+    "topic": "TCS experience",
+    "text": "Developed admin controls for user access and timestamped search history, and helped build the user Q&A workflow.",
+    "source": "Resume",
+    "section": "TCS experience"
+  },
+  {
+    "topic": "TCS experience",
+    "text": "Built Python and Flask REST APIs for search and retrieval with null-data handling and structured JSON responses.",
+    "source": "Resume",
+    "section": "TCS experience"
+  },
+  {
+    "topic": "TCS experience",
+    "text": "Implemented the human-approval API for the TCS payment-processing workflow.",
+    "source": "Resume",
+    "section": "TCS experience"
+  },
+  {
+    "topic": "TCS experience",
+    "text": "Recorded the approval decision before a payment could proceed.",
+    "source": "Resume",
+    "section": "TCS experience"
+  },
+  {
+    "topic": "Defect Similarity Search (TCS)",
+    "text": "Implemented summary-weighted relevance scoring and weak-match filtering to rank historical defects and return relevant matches through Flask APIs.",
+    "source": "Resume",
+    "section": "Projects"
+  },
+  {
+    "topic": "Defect Similarity Search (TCS)",
+    "text": "Technology stack — Python, Flask, TF-IDF, BM25, Word2Vec.",
+    "source": "Resume",
+    "section": "Projects"
+  },
+  {
+    "topic": "RAG-Based Incident Resolution Platform",
+    "text": "Engineered an end-to-end RAG pipeline with document ingestion, overlapping chunking, embeddings, hybrid retrieval using RRF and optional cross-encoder re-ranking.",
+    "source": "Resume",
+    "section": "Projects"
+  },
+  {
+    "topic": "RAG-Based Incident Resolution Platform",
+    "text": "Implemented confidence gating, abstention and source citations; evaluated retrieval using Hit@1, Hit@5 and MRR@5 (90.5% Hit@1, 100% Hit@5 on 21 labeled test cases; BM25 alone achieved 85.7% Hit@1).",
+    "source": "Resume",
+    "section": "Projects"
+  },
+  {
+    "topic": "RAG-Based Incident Resolution Platform",
+    "text": "Technology stack — Python, FastAPI, Gemini, BM25, FAISS, pgvector, React, Supabase.",
+    "source": "Resume",
+    "section": "Projects"
+  },
+  {
+    "topic": "Agentic Payment Orchestration System",
+    "text": "Engineered stateful LangGraph workflows for simulated banking operations using structured intent extraction, tool calling and conditional routing.",
+    "source": "Resume",
+    "section": "Projects"
+  },
+  {
+    "topic": "Agentic Payment Orchestration System",
+    "text": "Implemented human-in-the-loop approvals, deterministic risk assessment, policy guardrails, execution-time revalidation, idempotency and audit trails.",
+    "source": "Resume",
+    "section": "Projects"
+  },
+  {
+    "topic": "Agentic Payment Orchestration System",
+    "text": "Technology stack — Python, LangGraph, Gemini, FastAPI, Pydantic, React.",
+    "source": "Resume",
+    "section": "Projects"
+  },
+  {
+    "topic": "Education",
+    "text": "Uttaranchal University, Dehradun 2026 – 2028 (Expected) Master of Computer Applications (MCA) — Pursuing",
+    "source": "Resume",
+    "section": "Education"
+  },
+  {
+    "topic": "Education",
+    "text": "Uttaranchal University, Dehradun 2021 – 2024 Bachelor of Computer Applications (BCA)",
+    "source": "Resume",
+    "section": "Education"
+  },
+  {
+    "topic": "Certifications",
+    "text": "Claude Certified Architect – Professional",
+    "source": "Resume",
+    "section": "Certifications"
+  },
+  {
+    "topic": "Certifications",
+    "text": "Claude Certified Developer – Foundations",
+    "source": "Resume",
+    "section": "Certifications"
+  },
+  {
+    "topic": "Certifications",
+    "text": "NPTEL: Data Base Management System",
+    "source": "Resume",
+    "section": "Certifications"
+  },
+  {
+    "topic": "Certifications",
+    "text": "NPTEL Elite: Data Structure and Algorithms Using Java — IIT Kharagpur (72%)",
+    "source": "Resume",
+    "section": "Certifications"
+  }
+]

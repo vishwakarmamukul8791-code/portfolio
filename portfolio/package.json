@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "prebuild": "node scripts/build-profile-index.mjs",
+    "predev": "node scripts/build-profile-index.mjs"
   },
   "dependencies": {
     "@vercel/oidc": "^5.0.2",
