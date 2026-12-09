@@ -12,7 +12,7 @@ export default function Experience() {
       <div className="container split">
         <div><p className="eyebrow">Experience</p><h2>At TCS.</h2><p className="side-note">June 2025 – present<br />Gurugram, India</p></div>
         <div className="work">
-          <h3>Product Engineer, AI/ML</h3><p className="employer">Tata Consultancy Services · Financial Services</p>
+          <h3>Product Engineer (AI/ML)</h3><p className="employer">Tata Consultancy Services · Financial Services</p>
           <dl>{work.map(([name, detail]) => <div key={name}><dt>{name}</dt><dd>{detail}</dd></div>)}</dl>
         </div>
       </div>
