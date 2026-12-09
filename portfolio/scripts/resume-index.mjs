@@ -1,10 +1,9 @@
 import { readFile } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
 import { extractText } from 'unpdf'
 
 // Index the professional sections only. The PDF header contains private contact fields.
-export async function readResume() {
-  const bytes = await readFile(new URL('../public/Mukul_Resume.pdf', import.meta.url))
+export async function readResume(path = new URL('../public/Mukul_Resume.pdf', import.meta.url)) {
+  const bytes = await readFile(path)
   const { text } = await extractText(new Uint8Array(bytes))
   const rows = []
   const sections = ['SUMMARY', 'TECHNICAL SKILLS', 'EXPERIENCE', 'PROJECTS', 'EDUCATION', 'CERTIFICATIONS', 'CERTIFICATIONS AND ACHIEVEMENTS']
@@ -35,17 +34,4 @@ export async function readResume() {
   }
   if (!rows.length) throw new Error('No professional resume sections could be indexed.')
   return rows
-}
-
-export function resumeIndexPlugin() {
-  const id = 'virtual:professional-resume'
-  return {
-    name: 'professional-resume',
-    resolveId(name) { if (name === id) return '\0' + id },
-    async load(name) {
-      if (name !== '\0' + id) return
-      this.addWatchFile(fileURLToPath(new URL('../public/Mukul_Resume.pdf', import.meta.url)))
-      return 'export default ' + JSON.stringify(await readResume())
-    },
-  }
 }

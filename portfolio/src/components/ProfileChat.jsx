@@ -1,10 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import resume from 'virtual:professional-resume'
-import notes from '../data/portfolio-notes.md?raw'
-import { composeReply, createSearch, readNotes } from '../data/profile-search'
 import './ProfileChat.css'
 
-const search = createSearch([...readNotes(notes), ...resume])
 const questions = ['What did Mukul build at TCS?', 'What are his technical skills?', 'How does ResolveIQ work?', 'Where is Mukul from?']
 
 function ChatIcon() {
@@ -36,10 +32,19 @@ export default function ProfileChat() {
     setDraft('')
     setMessages(items => [...items, { question }])
     try {
-      const retrieved = search(question, previous.current)
-      const answer = await composeReply(question, retrieved)
-      previous.current = answer.groups
+      const reply = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question, previous: previous.current }),
+        signal: AbortSignal.timeout(22000),
+      })
+      const answer = await reply.json()
+      if (!reply.ok && !answer.message) throw new Error('Chat unavailable')
+      previous.current = answer.groups || []
       setMessages(items => [...items, { answer }])
+    } catch {
+      previous.current = []
+      setMessages(items => [...items, { answer: { message: 'The chat couldn’t connect. Please try again.', sources: [] } }])
     } finally {
       busy.current = false
       setPending(false)
@@ -65,8 +70,7 @@ export default function ProfileChat() {
             ? <p className="ask-question" key={index}>{item.question}</p>
             : <div className="ask-answer" key={index}>
                 {item.answer.message && <p>{item.answer.message}</p>}
-                {item.answer.passages.map(p => <p key={p.source + p.text}>{p.text}</p>)}
-                {item.answer.passages.length > 0 && <small className="ask-sources">{[...new Set(item.answer.passages.map(p => p.source + ' · ' + p.section))].join(' / ')}</small>}
+                {item.answer.sources?.length > 0 && <small className="ask-sources">{item.answer.sources.join(' / ')}</small>}
               </div>
           )}
           {pending && <p className="ask-status" role="status">Checking the sources…</p>}

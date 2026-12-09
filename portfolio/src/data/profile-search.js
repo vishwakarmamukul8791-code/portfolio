@@ -49,13 +49,30 @@ function requestedTopics(q) {
   if (tcs) return ['tcs','defect','bancs','tcs-payment']
   if (/project/.test(q)) return ['projects','resolveiq','paypilot']
   if (/skill|tech(nology|nologies|nical)? stack|toolkit|programming language|framework/.test(q)) return ['skills']
-  if (/experience|background|summary|introduc|overview|who is|what does .* do|about mukul|what.*built/.test(q)) return ['profile','tcs','projects']
+  if (/experience|background|summary|introduc|overview|who (?:is|are) (?:mukul|he|you)\b|what does .* do|about mukul|what.*built/.test(q)) return ['profile','tcs','projects']
   return []
 }
 
 const privateQuestion = /\b(father|mother|parent|dad|mom|family|brother|sister|favorite|favourite|hobbies|wife|husband|sibling|caste|religion|birthday|birthdate|age|salary|ctc|income|address|street|postal|pincode|postcode|zip|phone|mobile|email|e-mail|contact|number plate|lives|resides|residence|ghar|pita|papa|mata|parivar|shaadi|umar)\b|date of birth|pin code|current location|personal (information|details|data)|where .*stay|where .*based|where .*live|how old|contact details/i
 const hometownQuestion = /home\s*town|where (?:is|are) (?:he|you|mukul) (?:originally )?from|where .*grew up|native (?:town|place)|kahan se|kahaan se|गृहनगर/i
 const followUp = /\b(it|its|that|this|there|more|they|those|other|also)\b|what (?:stack|tools|technologies|metrics)|how was .*evaluated/i
+
+export const otherPersonMessage = 'I only have sources about Mukul. I don’t have information about that person.'
+
+// Check the subject before looking up skills, employers or places. Those words
+// are shared between people and cannot establish that a question is about Mukul.
+function asksAboutAnotherPerson(q, previous, vocabulary) {
+  if (previous.includes('other-person') && !/\bmukul\b/.test(q) && /\b(he|him|his|she|her|their|they|uska|uski|uske)\b/.test(q)) return true
+  const identity = q.match(/\b(?:who (?:is|was)|who['’]s|what do you know about|tell me about)\s+([\p{L}][\p{L}'’-]*)/u)
+  const allowed = /^(mukul|he|you|him|yourself|himself|his|your|the|a|an|tcs|tata|resolveiq|paypilot|bancs|ai|ml|rag|nlp|mysql|hybrid|defect|human|work|experience|education|projects?|skills?|certifications?|hometown)$/
+  if (identity && !allowed.test(identity[1]) && !vocabulary.has(identity[1])) return true
+  const hindi = q.match(/\b(?:kaun|kon|koun) hai ([\p{L}]+)|([\p{L}]+) (?:kaun|kon|koun) (?:hai|hain)\b/u)
+  if (hindi && !/^(mukul|ye|woh|vo|aap|tum)$/.test(hindi[1] || hindi[2])) return true
+  const owner = q.match(/(?:^|\s)([\p{L}]+)(?:['’]s\s+(?:skills?|projects?|hometown|experience|background|work|resume|qualification)|\s+(?:kaun|kon|koun|ka|ki|ke)\b)/u)
+  if (owner && !/^(mukul|us|un|aap|tcs|resolveiq|paypilot|bancs|project|api|search)$/.test(owner[1])) return true
+  const where = q.match(/\bwhere (?:is|was|does|did)\s+([\p{L}]+)\b/u)
+  return Boolean(where && !allowed.test(where[1]) && !/^(it|this|that|one)$/.test(where[1]))
+}
 
 export function createSearch(rows) {
   const documents = rows.filter(row => row.topic && row.text).map(row => {
@@ -67,6 +84,7 @@ export function createSearch(rows) {
   const fallback = { message: 'I couldn’t find that in Mukul’s resume or portfolio notes. Try a project, a technical skill or his role at TCS.', passages: [], groups: [] }
   return (question, previous = []) => {
     const q = question.toLowerCase().trim()
+    if (asksAboutAnotherPerson(q, previous, df)) return { message: otherPersonMessage, passages: [], groups: ['other-person'] }
     if (privateQuestion.test(q)) return { ...fallback, message: 'I can share Mukul’s hometown and public professional background. Other personal details are outside this chat.' }
     if (hometownQuestion.test(q)) {
       const passages = documents.filter(row => row.group === 'hometown').slice(0, 1)
@@ -100,31 +118,4 @@ export function createSearch(rows) {
     if (!passages.length) return fallback
     return { passages, groups: groups.length ? groups : [passages[0].group], message: '' }
   }
-}
-
-// When an on-device model is already available, it selects evidence for an
-// extractive answer. Only retrieved passage IDs can reach the rendered reply.
-export async function composeReply(question, result) {
-  const passages = result.passages
-  if (passages.length < 2 || passages.length > 4 || !globalThis.LanguageModel) return result
-  const options = { expectedInputs: [{ type:'text', languages:['en'] }], expectedOutputs: [{ type:'text', languages:['en'] }] }
-  let session
-  try {
-    if (await globalThis.LanguageModel.availability(options) !== 'available') return result
-    const signal = AbortSignal.timeout(4500)
-    session = await globalThis.LanguageModel.create({ ...options, signal })
-    const ids = passages.map((_, i) => i)
-    const prompt = 'Select the one or two passages that directly answer the question. Return only their numeric IDs.\n' +
-      JSON.stringify({ question, passages: passages.map((p, id) => ({ id, text:p.text })) })
-    const raw = await session.prompt(prompt, { signal, responseConstraint: { type:'array', items:{ type:'integer', enum:ids }, minItems:1, maxItems:2 } })
-    const selected = JSON.parse(raw)
-    if (Array.isArray(selected) && selected.length && selected.length <= 2 && selected.every(i => ids.includes(i))) {
-      return { ...result, passages:[...new Set(selected)].map(i => passages[i]) }
-    }
-  } catch {
-    // The same grounded answer is available without model support or downloads.
-  } finally {
-    session?.destroy()
-  }
-  return result
 }

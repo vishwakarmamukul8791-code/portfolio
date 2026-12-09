@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { readResume } from '../scripts/resume-index.mjs'
-import { composeReply, createSearch, readNotes } from '../src/data/profile-search.js'
+import { createSearch, readNotes } from '../src/data/profile-search.js'
+
+import { answerQuestion } from '../server/profile-answer.js'
 
 const notes = await readFile(new URL('../src/data/portfolio-notes.md', import.meta.url), 'utf8')
 const resume = await readResume()
@@ -44,7 +46,28 @@ test('only the explicit hometown entry answers personal questions', () => {
   assert.deepEqual(ask('Does he use Kubernetes at TCS?').passages, [])
 })
 
-test('remains usable without a language model', async () => {
-  const retrieval = ask('How does PayPilot AI work?')
-  assert.deepEqual(await composeReply('How does PayPilot AI work?', retrieval), retrieval)
+test('a different person cannot inherit Mukul’s profile or its previous topic', async () => {
+  const modelMustNotRun = () => assert.fail('Out-of-scope input reached the model')
+  for (const q of ['who is aakash', 'Who is AKASH at TCS?', 'Who is Neha?', 'Tell me about Rahul', 'Aakash ki skills kya hain?', 'Aakash ka hometown?', 'Where is Aakash from?', 'Aakash kaun hai?', "What are Aakash's projects?"]) {
+    const answer = await answerQuestion(ask, q, ['resolveiq'], modelMustNotRun)
+    assert.match(answer.message, /don’t have information about that person/)
+    assert.deepEqual(answer.sources, [])
+    assert.deepEqual(ask('What are his skills?', answer.groups).passages, [])
+    assert.ok(ask('What are Mukul’s skills?', answer.groups).passages.length)
+  }
+})
+
+test('returns a grounded model answer with server-validated citations', async () => {
+  const q = 'Where is Mukul from?'
+  const answer = await answerQuestion(ask, q, [], async (question, previous, evidence) => {
+    assert.equal(question, q)
+    assert.match(evidence[0].text, /Najibabad/)
+    return { answer: 'Mukul is from Najibabad in Bijnor, Uttar Pradesh.', citations: [0] }
+  })
+  assert.match(answer.message, /Najibabad/)
+  assert.deepEqual(answer.sources, ['Portfolio notes · Hometown'])
+  for (const output of [{ answer: '', citations: [] }, { answer: 'Unsupported', citations: [999] }]) {
+    assert.deepEqual((await answerQuestion(ask, q, [], async () => output)).sources, [])
+  }
+  await assert.rejects(() => answerQuestion(ask, q, [], async () => { throw new Error('Provider offline') }))
 })

@@ -61,7 +61,11 @@ The architecture diagrams are simplified project overviews, not live system-stat
 - Oxlint
 - Vercel hosting
 
-The portfolio itself is a frontend application. It does not require a backend, API key, or environment file. The featured projects run separately.
+## Portfolio chatbot
+
+The React client sends questions to `POST /api/chat`. The server retrieves professional excerpts from the public PDF and approved notes, then asks Gemini to answer using those excerpts. Questions about another person receive a scope response. The server validates citation IDs before showing a generated answer.
+
+Set `GEMINI_API_KEY` in the portfolio project's Vercel Production environment for direct Gemini access, then redeploy. A Vercel AI Gateway key (`AI_GATEWAY_API_KEY`) or the deployment's OIDC identity can also authenticate with AI Gateway. For local development, put the chosen key in `portfolio/.env.local` and run `npm run dev`. Keep credentials server-side. The resume and the rest of the website also work when the model is unavailable.
 
 ## Project Structure
 
