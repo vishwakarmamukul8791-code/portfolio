@@ -68,7 +68,7 @@ export default function Hero({ onShowResume }) {
         <div className="hero-copy">
           <p className="eyebrow"><span className="status-dot" /> AI / ML engineer at TCS</p>
           <h1>MUKUL</h1>
-          <p className="hero-intro">At TCS, I build tools that help engineers find similar defects and answers in banking documentation. My independent projects explore hybrid retrieval, payment agents and Python automation.</p>
+          <p className="hero-intro">A new bug can have a long history. At TCS, I build tools that help engineers find similar defects and trace answers to the right passage in banking documentation.</p>
           <div className="actions">
             <a className="button primary" href="#projects">Explore my work <span aria-hidden="true">↓</span></a>
             <button className="button secondary" type="button" aria-haspopup="dialog" onClick={onShowResume}>View resume</button>

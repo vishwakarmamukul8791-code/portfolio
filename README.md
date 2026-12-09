@@ -1,6 +1,6 @@
 # Mukul's Portfolio
 
-Personal portfolio showcasing my work in NLP, retrieval-augmented generation, agent workflows, and Python automation.
+Personal portfolio showcasing my work in NLP, retrieval-augmented generation, and agent workflows.
 
 Built with React and Vite, featuring responsive layouts, interactive SVG architecture diagrams, project details, and a downloadable resume.
 
@@ -36,24 +36,10 @@ A fake-money payment simulation demonstrating natural-language intent handling w
 
 [Repository](https://github.com/vishwakarmamukul8791-code/paypilot-ai) · [Architecture](https://github.com/vishwakarmamukul8791-code/paypilot-ai/blob/main/docs/ARCHITECTURE.md)
 
-### ReportFlow — Scheduled Report Automation
-
-An application that fetches public JSON API data, transforms it, and generates Excel or PDF reports.
-
-- Cron-based scheduling with APScheduler
-- Data transformation using pandas
-- Report downloads, optional email delivery, and Slack notifications
-- JWT authentication and per-user job and report isolation
-- Input validation, request limits, and run history
-
-**Stack:** Python, FastAPI, React, pandas, APScheduler, PostgreSQL, Alembic, Docker.
-
-[Repository](https://github.com/vishwakarmamukul8791-code/reportflow) · [Architecture](https://github.com/vishwakarmamukul8791-code/reportflow#architecture)
-
 ## Portfolio Features
 
 - Professional experience and personal project sections
-- Interactive architecture selector for all three projects
+- Interactive architecture selector for both projects
 - Custom SVG project icons and diagrams
 - Technology stacks and repository links
 - Downloadable resume

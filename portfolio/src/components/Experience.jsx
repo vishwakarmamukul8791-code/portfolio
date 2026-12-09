@@ -3,7 +3,6 @@ import './Experience.css'
 const work = [
   ['Defect similarity search', 'Engineers can search by defect ID or description and review the closest historical matches with a 0–100 relevance score. I built the Flask search API and a three-stage pipeline. BM25 and word/character TF-IDF shortlist 20 candidates. Word2Vec, WordNet and summary-weighted scoring help rank the top five, with weak matches filtered out.'],
   ['BaNCS knowledge assistant', 'Our team built a RAG assistant for people working with TCS BaNCS documentation. I developed admin controls for reviewing active users and timestamped question history, and for disabling access. I also contributed to the user question workflow and manually checked generated answers against the documentation.'],
-  ['Interface automation', 'I automated the extraction of interface IDs, message direction, SQL and fixed-size field values from XML into Excel reports. Conditional mappings generated XML and Excel outputs, and a separate conversion generated XSL from Excel data.'],
 ]
 
 export default function Experience() {
