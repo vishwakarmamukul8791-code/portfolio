@@ -79,7 +79,7 @@
   },
   {
     "topic": "Technical skills",
-    "text": "Generative & Agentic AI : LLMs, RAG, Prompt Engineering, LangGraph, Tool Calling, HITL, Guardrails",
+    "text": "Generative & Agentic AI : LLMs, RAG, Prompt Engineering, LangChain, LangGraph, Tool Calling, HITL, Guardrails",
     "source": "Resume",
     "section": "Technical skills"
   },
@@ -97,7 +97,7 @@
   },
   {
     "topic": "Technical skills",
-    "text": "Databases & Search : MySQL",
+    "text": "Databases & Search : MySQL, FAISS, Qdrant (vector database)",
     "source": "Resume",
     "section": "Technical skills"
   },
