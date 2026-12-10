@@ -92,3 +92,47 @@ test('skills can be requested in ordinary English or Hinglish while Gemini is un
     assert.deepEqual((await answerQuestion(ask, question, [], unavailable)).sources, [], question)
   }
 })
+
+test('live adapter uses Gemini first and recovers from a provider outage before quoting the resume', async t => {
+  const geminiKey = process.env.GEMINI_API_KEY
+  const gatewayKey = process.env.AI_GATEWAY_API_KEY
+  process.env.GEMINI_API_KEY = 'test-direct'
+  process.env.AI_GATEWAY_API_KEY = 'test-gateway'
+  t.after(() => {
+    if (geminiKey === undefined) delete process.env.GEMINI_API_KEY
+    else process.env.GEMINI_API_KEY = geminiKey
+    if (gatewayKey === undefined) delete process.env.AI_GATEWAY_API_KEY
+    else process.env.AI_GATEWAY_API_KEY = gatewayKey
+  })
+  const calls = []
+  let directStatus = 200
+  let gatewayStatus = 200
+  const output = JSON.stringify({ answer: 'Mukul works with Python.', citations: [0] })
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    const host = new URL(url).hostname
+    calls.push(host)
+    if (host === 'generativelanguage.googleapis.com') {
+      assert.match(String(url), /:generateContent$/)
+      const body = JSON.parse(options.body)
+      assert.equal(body.generationConfig.responseMimeType, 'application/json')
+      assert.match(body.contents[0].parts[0].text, /Mukul technical skills/)
+      assert.equal(new Headers(options.headers).get('x-goog-api-key'), 'test-direct')
+      return Response.json(directStatus === 200 ? { candidates: [{ content: { parts: [{ text: output }] } }] }
+        : { error: { code: directStatus, message: 'Unavailable' } }, { status: directStatus })
+    }
+    assert.equal(host, 'ai-gateway.vercel.sh')
+    assert.equal(new Headers(options.headers).get('authorization'), 'Bearer test-gateway')
+    return Response.json({ choices: [{ message: { content: output } }] }, { status: gatewayStatus })
+  })
+  const askSkills = () => answerQuestion(ask, 'Mukul technical skills', [])
+  assert.equal((await askSkills()).mode, 'model')
+  assert.deepEqual(calls.splice(0), ['generativelanguage.googleapis.com'])
+  directStatus = 503
+  const recovered = await askSkills()
+  assert.equal(recovered.mode, 'model')
+  assert.deepEqual(recovered.sources, ['Resume · Technical skills'])
+  assert.deepEqual(calls.splice(0), ['generativelanguage.googleapis.com', 'ai-gateway.vercel.sh'])
+  gatewayStatus = 503
+  assert.equal((await askSkills()).mode, 'excerpt')
+  assert.deepEqual(calls, ['generativelanguage.googleapis.com', 'ai-gateway.vercel.sh'])
+})
