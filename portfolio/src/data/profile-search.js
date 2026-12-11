@@ -6,10 +6,38 @@ function terms(text) {
     .map(t => t.length > 4 && t.endsWith('s') ? t.slice(0, -1) : t)
 }
 
-const publicTopics = new Set(['TCS experience', 'Defect similarity search', 'BaNCS knowledge assistant',
-  'TCS payment workflow', 'Independent projects', 'ResolveIQ', 'PayPilot AI', 'Hometown'])
+const tcsSections = ['TCS experience', 'Defect similarity search', 'BaNCS knowledge assistant', 'TCS payment workflow']
+const recruiterQuestions = {
+  'Why should we hire Mukul?': ['why hire you', 'why choose Mukul', 'what makes Mukul a good fit', 'why is Mukul a good fit for this role', 'what sets him apart', 'what makes him a strong candidate', 'why hire Mukul for an AI ML role', 'why should I hire him for a software engineer position', 'Mukul ko hire kyu karein', 'Mukul ko kyu hire karna chahiye', 'Mukul ko kyun hire karein'],
+  'Tell me about Mukul': ['tell me about yourself', 'introduce yourself', 'introduce Mukul', 'give me a brief introduction', 'Mukul ka introduction do', 'apne baare mein batao'],
+  'What are Mukul’s strengths?': ['what are your key strengths', 'what is his biggest strength', 'what does Mukul do well', 'what are his technical strengths', 'Mukul ki strengths kya hain', 'Mukul ki sabse badi strength kya hai'],
+  'How does Mukul work on a team?': ['give an example of teamwork', 'tell me about a time you worked in a team', 'describe a team project', 'how does Mukul collaborate', 'teamwork ka example do', 'Mukul team mein kaise kaam karta hai'],
+  'How does Mukul measure impact?': ['give an example of measurable impact', 'what impact has he made', 'how do you measure success', 'what results did he achieve', 'Mukul ne impact kaise measure kiya'],
+  'What roles is Mukul interested in?': ['what roles are you looking for', 'what role are you seeking', 'what kind of role are you looking for', 'which roles would suit Mukul', 'Mukul kis role ke liye interested hai'],
+}
+const publicTopics = new Set([...tcsSections, ...Object.keys(recruiterQuestions),
+  'Independent projects', 'ResolveIQ', 'PayPilot AI', 'Hometown'])
+
+// Match the entire normalized question so another candidate or an unverified
+// claim cannot inherit an approved interview answer.
+function questionKey(question) {
+  return question.toLowerCase().replace(/['’]s\b/g, '').replace(/tata consultancy services/g, 'tcs')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(/\s+/)
+    .filter(word => !/^(a|an|the|me|us|his|your|he|him|you|mukul|we|i|for|to|about|at|in|on|of|why|who|what|which|does|did|do|was|is|are|has|have|should|would|can|could|please|tell|give|share|describe|ka|ke|ki|ko|hai|hain|kya|mein|batao|bataiye|btaye|bare|baare)$/.test(word))
+    .join(' ')
+}
+const interviewTopics = new Map(Object.entries(recruiterQuestions).flatMap(([title, aliases]) =>
+  [title, ...aliases].map(question => [questionKey(question), title]).filter(([key]) => key)))
+
+function asksForTcsOverview(key) {
+  if (/^(work experience|professional experience|employment history|current job|current role)$/.test(key)) return true
+  const words = key.split(' ')
+  const overviewWords = /^(tcs|work|worked|working|build|built|job|roles?|responsibilities|responsibility|duties|projects?|experiences?|exp|professional|background|journey|overview|summary|full|complete|detailed|details?|brief|briefly|more|all|current|main|previous|past|career|explain|walk|through|and|contributions?|achievements?|there|something|everything|with|ne|kaam|kam|anubhav|kiya|kiye|karta|karte|apna|apne|pura|poora|poori|sara|sab|btao|bata|par)$/
+  return words.includes('tcs') && words.every(word => overviewWords.test(word))
+}
+
 export function readNotes(markdown) {
-  return markdown.split(/^## /m).slice(1).flatMap(section => {
+  return markdown.replace(/\r\n/g, '\n').split(/^## /m).slice(1).flatMap(section => {
     const [title, ...body] = section.trim().split('\n')
     if (!publicTopics.has(title.trim())) return []
     return body.join('\n').trim().split(/\n\s*\n/).filter(Boolean).map(text => ({
@@ -23,10 +51,11 @@ const questionWords = new Set(('skill skillset toolkit stack tech technology tec
 
 function topicOf(row) {
   const text = (row.topic + ' ' + row.text).toLowerCase()
+  if (Object.hasOwn(recruiterQuestions, row.topic)) return 'recruiter'
   if (row.topic === 'Technical skills') return 'skills'
   if (row.topic === 'Independent projects') return 'projects'
-  if (row.topic === 'TCS payment workflow' || (row.topic === 'TCS experience' && /payment|human-approval/.test(row.text.toLowerCase()))) return 'tcs-payment'
   if (row.topic === 'TCS experience' && row.source === 'Portfolio notes') return 'tcs'
+  if (row.topic === 'TCS payment workflow' || (row.topic === 'TCS experience' && /payment|human-approval/.test(row.text.toLowerCase()))) return 'tcs-payment'
   if (/resolveiq|rag-based incident/.test(text)) return 'resolveiq'
   if (/paypilot|agentic payment/.test(text)) return 'paypilot'
   if (/bancs|admin controls/.test(text)) return 'bancs'
@@ -66,9 +95,9 @@ export const otherPersonMessage = 'I only have sources about Mukul. I don’t ha
 // are shared between people and cannot establish that a question is about Mukul.
 function asksAboutAnotherPerson(q, previous, vocabulary) {
   if (previous.includes('other-person') && !/\bmukul\b/.test(q) && /\b(he|him|his|she|her|their|they|uska|uski|uske)\b/.test(q)) return true
-  const identity = q.match(/\b(?:who (?:is|was)|who['’]s|what do you know about|tell me about)\s+([\p{L}][\p{L}'’-]*)/u)
+  const identity = q.match(/\b(?:who (?:is|was)|who['’]s|what do you know about|tell me about)\s+([\p{L}][\p{L}'’-]*)/u)?.[1].replace(/['’]s$/, '')
   const allowed = /^(mukul|he|you|him|yourself|himself|his|your|the|a|an|tcs|tata|resolveiq|paypilot|bancs|ai|ml|rag|nlp|mysql|hybrid|defect|human|work|experience|education|projects?|skills?|certifications?|hometown)$/
-  if (identity && !allowed.test(identity[1]) && !vocabulary.has(identity[1])) return true
+  if (identity && !allowed.test(identity) && !vocabulary.has(identity)) return true
   const hindi = q.match(/\b(?:kaun|kon|koun) hai ([\p{L}]+)|([\p{L}]+) (?:kaun|kon|koun) (?:hai|hain)\b/u)
   if (hindi && !/^(mukul|ye|woh|vo|aap|tum)$/.test(hindi[1] || hindi[2])) return true
   const owner = q.match(/(?:^|\s)([\p{L}]+)(?:['’]s\s+(?:skills?|projects?|hometown|experience|background|work|resume|qualification)|\s+(?:kaun|kon|koun|ka|ki|ke)\b)/u)
@@ -83,23 +112,34 @@ export function createSearch(rows) {
     return { ...row, group: topicOf(row), words, titleWords: terms(row.topic) }
   })
   const df = new Map()
+  const notesByTopic = new Map(documents.filter(row => row.source === 'Portfolio notes').map(row => [row.topic, row]))
   for (const row of documents) for (const term of row.words) df.set(term, (df.get(term) || 0) + 1)
   const fallback = { message: 'I couldn’t find that in Mukul’s resume or portfolio notes. Try a project, a technical skill or his role at TCS.', passages: [], groups: [] }
   return (question, previous = []) => {
     const q = question.toLowerCase().trim()
-    if (asksAboutAnotherPerson(q, previous, df)) return { message: otherPersonMessage, passages: [], groups: ['other-person'] }
+    const key = questionKey(q)
+    const interview = interviewTopics.get(key) || (/^tell me about mukul[\s?!.]*$/.test(q) ? 'Tell me about Mukul' : null)
+    const otherContext = previous.includes('other-person') && !/\bmukul\b/.test(q)
+    if ((!interview || otherContext) && asksAboutAnotherPerson(q, previous, df)) return { message: otherPersonMessage, passages: [], groups: ['other-person'] }
     if (privateQuestion.test(q)) return { ...fallback, message: 'I can share Mukul’s hometown and public professional background. Other personal details are outside this chat.' }
     if (hometownQuestion.test(q)) {
       const passages = documents.filter(row => row.group === 'hometown').slice(0, 1)
       const canQuote = terms(q).every(t => ['home','hometown','town','originally','native','place','grew','up','kahan','kahaan','se'].includes(t))
       return { passages, canQuote, groups: [], message: passages.length ? '' : 'Mukul hasn’t listed his hometown here.' }
     }
+    if (interview && notesByTopic.has(interview)) {
+      return { passages: [notesByTopic.get(interview)], canQuote: true, interview: true, groups: ['profile'], message: '' }
+    }
+    if (asksForTcsOverview(key)) {
+      const passages = tcsSections.map(topic => notesByTopic.get(topic)).filter(Boolean)
+      return { passages, canQuote: true, overview: true, groups: ['tcs','defect','bancs','tcs-payment'], message: '' }
+    }
     let groups = requestedTopics(q)
     const focusWords = terms(q).filter(t => !['skill','project','tcs','role','personal','independent','stack','tool','technology','technologie'].includes(t))
     if (previous.length && !/\bmukul\b/.test(q) && followUp.test(q) && (!groups.length || groups[0] === 'skills')) groups = previous
     if (/evaluat|benchmark|accuracy|metric/.test(q)) focusWords.push('labeled', 'hit@1', 'mrr@5')
     if (/stack|technolog|built with/.test(q)) focusWords.push('stack')
-    const candidates = documents.filter(row => row.group !== 'hometown' && (!groups.length || groups.includes(row.group)))
+    const candidates = documents.filter(row => row.group !== 'hometown' && row.group !== 'recruiter' && (!groups.length || groups.includes(row.group)))
     const ranked = candidates.map(row => {
       let match = 0
       for (const t of focusWords) {

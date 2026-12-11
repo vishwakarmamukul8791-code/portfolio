@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import './ProfileChat.css'
 
-const questions = ['What did Mukul build at TCS?', 'What are his technical skills?', 'How does ResolveIQ work?', 'Where is Mukul from?']
+const questions = ['Tell me about Mukul’s TCS experience.', 'Why should we hire Mukul?', 'What are his technical skills?', 'How does ResolveIQ work?', 'Where is Mukul from?']
 
 function ChatIcon() {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">

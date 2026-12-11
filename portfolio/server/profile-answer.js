@@ -18,13 +18,14 @@ function reportFailure(provider, error) {
   console.warn('Portfolio chat provider failed', provider, status)
 }
 
-export async function generateAnswer(question, previousTopics, passages) {
+export async function generateAnswer(question, previousTopics, passages, overview = false) {
   const input = JSON.stringify({
     question, previousTopics,
     excerpts: passages.map(({ topic, text }, id) => ({ id, topic, text })),
   })
   // Share a total budget below the browser's 22s timeout, including failover.
   const deadline = AbortSignal.timeout(16000)
+  const instruction = overview ? guidance + ' For this TCS overview, expand beyond the usual length. Start with the title, employer, location and start date. Then give three short labeled paragraphs, one each for Defect similarity search, BaNCS knowledge assistant and Payment workflow. In each, explain the problem, what Mukul personally implemented and how it works. Preserve the search shortlist and top-five figures. Cite all four excerpts. Plain text only.' : guidance
   const key = process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim()
   if (key) {
     try {
@@ -32,7 +33,7 @@ export async function generateAnswer(question, previousTopics, passages) {
       const reply = await gemini.models.generateContent({
         model, contents: input,
         config: {
-          systemInstruction: guidance, responseMimeType: 'application/json', responseJsonSchema: answerSchema,
+          systemInstruction: instruction, responseMimeType: 'application/json', responseJsonSchema: answerSchema,
           maxOutputTokens: 768, abortSignal: AbortSignal.timeout(8000),
           httpOptions: { retryOptions: { attempts: 1 } },
         },
@@ -52,7 +53,7 @@ export async function generateAnswer(question, previousTopics, passages) {
       model: 'google/' + model, max_tokens: 480, temperature: 0,
       response_format: { type: 'json_object' },
       messages: [
-        { role: 'system', content: guidance },
+        { role: 'system', content: instruction },
         { role: 'user', content: input },
       ],
     }),
@@ -69,23 +70,32 @@ function sourcesFor(passages) {
   return [...new Set(passages.map(passage => passage.source + ' · ' + passage.section))]
 }
 
+function quoteEvidence(result) {
+  const excerpts = result.overview || result.groups[0] === 'skills' ? result.passages : result.passages.slice(0, 2)
+  const message = result.overview
+    ? excerpts.map((p, i) => i === 0 ? p.text : p.topic + '\n' + p.text).join('\n\n')
+    : excerpts.map(p => p.text).join('\n')
+  return { message, sources: sourcesFor(excerpts), groups: result.groups, mode: 'excerpt' }
+}
+
 export async function answerQuestion(search, question, previous, generate = generateAnswer) {
   const result = search(question, previous)
   const empty = { message: result.message || 'I couldn’t find an answer about that in the portfolio sources.', sources: [], groups: result.groups }
   if (!result.passages.length) return empty
   let output
   try {
-    output = await generate(question, previous, result.passages)
+    output = await generate(question, previous, result.passages, result.overview)
   } catch {
     if (!result.canQuote) return { message: 'I couldn’t verify that from Mukul’s resume or portfolio notes.', groups: [], sources: [] }
-    const excerpts = result.groups[0] === 'skills' ? result.passages : result.passages.slice(0, 2)
-    return { message: excerpts.map(p => p.text).join('\n'), sources: sourcesFor(excerpts), groups: result.groups, mode: 'excerpt' }
+    return quoteEvidence(result)
   }
-  if (!output || typeof output.answer !== 'string' || !output.answer.trim() || output.answer.length > 1500 ||
+  if (!output || typeof output.answer !== 'string' || !output.answer.trim() || output.answer.length > (result.overview ? 3000 : 1500) ||
       !Array.isArray(output.citations) || !output.citations.length ||
       !output.citations.every(id => Number.isInteger(id) && id >= 0 && id < result.passages.length)) {
-    return { ...empty, groups: [] }
+    return result.overview || result.interview ? quoteEvidence(result) : { ...empty, groups: [] }
   }
+  if (result.overview && (new Set(output.citations).size !== result.passages.length ||
+      ![/2025/, /defect/i, /bancs/i, /payment|approval/i].every(term => term.test(output.answer)))) return quoteEvidence(result)
   const sources = sourcesFor(output.citations.map(id => result.passages[id]))
   return { message: output.answer.trim(), sources, groups: result.groups, mode: 'model' }
 }

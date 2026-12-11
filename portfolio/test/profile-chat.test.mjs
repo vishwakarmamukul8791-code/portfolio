@@ -136,3 +136,42 @@ test('live adapter uses Gemini first and recovers from a provider outage before 
   assert.equal((await askSkills()).mode, 'excerpt')
   assert.deepEqual(calls, ['generativelanguage.googleapis.com', 'ai-gateway.vercel.sh'])
 })
+
+test('recruiter prompts select a specific published answer, including the reported wording', async () => {
+  const offline = async () => { throw new Error('offline') }
+  for (const [q, detail] of [
+    ['who we should hire mukul', /19 times/],
+    ['Mukul ko kyu hire karna chahiye?', /ResolveIQ/],
+    ['Tell me about yourself', /Product Engineer/],
+    ["What are Mukul's strengths?", /Flask|search API/],
+    ['teamwork ka example do', /BaNCS/],
+    ['How do you measure success?', /21 labeled/],
+    ['What roles are you looking for?', /AI\/ML/],
+  ]) {
+    const reply = await answerQuestion(ask, q, [], offline)
+    assert.match(reply.message, detail, q)
+    assert.equal(reply.sources.length, 1, q)
+  }
+  for (const q of ['Why should we hire Aakash?', 'Why should we hire Mukul or Aakash?', 'What are Neha’s strengths?']) {
+    assert.deepEqual((await answerQuestion(ask, q, [], offline)).sources, [], q)
+  }
+  assert.deepEqual((await answerQuestion(ask, 'Why should we hire him?', ['other-person'], offline)).sources, [])
+})
+
+test('general TCS questions include the role and a contribution for every project', async () => {
+  for (const q of ['Tell me about Mukul’s TCS experience.', 'What did Mukul build at TCS?', 'TCS mein kya kaam kiya?', 'Walk me through his work experience at Tata Consultancy Services']) {
+    const result = ask(q)
+    assert.equal(result.overview, true, q)
+    assert.equal(result.passages.length, 4, q)
+    const reply = await answerQuestion(ask, q, [], async () => ({ answer: 'He worked on search.', citations: [0] }))
+    for (const fact of [/June 2025/, /Gurugram/, /Product Engineer/, /shortlist 20/, /top five/, /timestamped search history/, /human-approval API/]) {
+      assert.match(reply.message, fact, q)
+    }
+    assert.equal(reply.sources.length, 4)
+    assert.doesNotMatch(reply.message, /ResolveIQ|PayPilot/)
+  }
+  const narrow = ask('What did he build for BaNCS at TCS?')
+  assert.deepEqual(narrow.groups, ['bancs'])
+  assert.doesNotMatch(answerText(narrow), /human-approval API/)
+  assert.equal(ask('Did Mukul use Kubernetes at TCS?').passages.length, 0)
+})
