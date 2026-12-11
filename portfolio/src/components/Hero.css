@@ -8,10 +8,10 @@
 .hero-meta {margin-top:27px; color:var(--muted); font:12px var(--font-mono)}
 .hero-meta > span {border-right:1px solid var(--border); padding-right:15px}
 .hero-meta a:hover {text-decoration:underline}
-.retrieval-art {margin:0; position:relative; height:clamp(330px,33vw,490px); display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; color:#fff7f0; border-radius:4px; background-color:#211e29; background-image:radial-gradient(ellipse at 90% 90%,#58343066,transparent 62%), radial-gradient(circle,#ffffff1c 1px,transparent 1px); background-size:auto,18px 18px}
-.retrieval-art canvas {position:absolute; top:7%; left:-3%; width:106%; height:86%}
+.retrieval-art {margin:0; position:relative; height:clamp(330px,33vw,490px); display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; color:#fff7f0; border-radius:4px; background:#211e29}
+.retrieval-art img {position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center}
 .art-label,.retrieval-art figcaption {position:relative; z-index:1; display:flex; align-items:center; gap:9px; font:11px var(--font-mono)}
-.art-label {padding:20px 22px; text-transform:uppercase; letter-spacing:.12em}
+.art-label {padding:20px 22px; text-transform:uppercase; letter-spacing:.12em; background:linear-gradient(#18121cb3,transparent)}
 .art-light {background:#dfa0ff; width:6px; height:6px}
 .retrieval-art figcaption {padding:15px 22px; justify-content:space-between; border-top:1px solid #ffffff24; color:#d5c9dd; background:#201e28a6}
 .retrieval-art figcaption span:first-child {color:white; font-weight:bold}

@@ -115,7 +115,7 @@
   },
   {
     "topic": "Technical skills",
-    "text": "Generative & Agentic AI : LLMs, RAG, Prompt Engineering, LangChain, LangGraph, Tool Calling, HITL, Guardrails",
+    "text": "Generative & Agentic AI : LLMs, RAG, Prompt Engineering, LangChain, LangGraph, Tool Calling, MCP (Model Context Protocol), HITL, Guardrails",
     "source": "Resume",
     "section": "Technical skills"
   },
