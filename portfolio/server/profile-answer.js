@@ -38,7 +38,7 @@ export async function generateAnswer(question, previousTopics, passages, overvie
           httpOptions: { retryOptions: { attempts: 1 } },
         },
       })
-      return JSON.parse(reply.text)
+      return { ...JSON.parse(reply.text), provider: 'gemini-direct' }
     } catch (error) {
       reportFailure('gemini', error)
     }
@@ -63,7 +63,7 @@ export async function generateAnswer(question, previousTopics, passages, overvie
     throw new Error('LLM provider returned HTTP ' + response.status)
   }
   const completion = await response.json()
-  return JSON.parse(completion.choices?.[0]?.message?.content)
+  return { ...JSON.parse(completion.choices?.[0]?.message?.content), provider: 'vercel-gateway' }
 }
 
 function sourcesFor(passages) {
@@ -75,7 +75,7 @@ function quoteEvidence(result) {
   const message = result.overview
     ? excerpts.map((p, i) => i === 0 ? p.text : p.topic + '\n' + p.text).join('\n\n')
     : excerpts.map(p => p.text).join('\n')
-  return { message, sources: sourcesFor(excerpts), groups: result.groups, mode: 'excerpt' }
+  return { message, sources: sourcesFor(excerpts), groups: result.groups, mode: result.duration ? 'source' : 'excerpt' }
 }
 
 export async function answerQuestion(search, question, previous, generate = generateAnswer) {
@@ -84,7 +84,8 @@ export async function answerQuestion(search, question, previous, generate = gene
   if (!result.passages.length) return empty
   let output
   try {
-    output = await generate(question, previous, result.passages, result.overview)
+    const topics = result.duration ? result.groups : previous
+    output = await generate(question, topics, result.passages, result.overview)
   } catch {
     if (!result.canQuote) return { message: 'I couldn’t verify that from Mukul’s resume or portfolio notes.', groups: [], sources: [] }
     return quoteEvidence(result)
@@ -92,10 +93,10 @@ export async function answerQuestion(search, question, previous, generate = gene
   if (!output || typeof output.answer !== 'string' || !output.answer.trim() || output.answer.length > (result.overview ? 3000 : 1500) ||
       !Array.isArray(output.citations) || !output.citations.length ||
       !output.citations.every(id => Number.isInteger(id) && id >= 0 && id < result.passages.length)) {
-    return result.overview || result.interview ? quoteEvidence(result) : { ...empty, groups: [] }
+    return result.overview || result.interview || result.duration ? quoteEvidence(result) : { ...empty, groups: [] }
   }
   if (result.overview && (new Set(output.citations).size !== result.passages.length ||
       ![/2025/, /defect/i, /bancs/i, /payment|approval/i].every(term => term.test(output.answer)))) return quoteEvidence(result)
   const sources = sourcesFor(output.citations.map(id => result.passages[id]))
-  return { message: output.answer.trim(), sources, groups: result.groups, mode: 'model' }
+  return { message: output.answer.trim(), sources, groups: result.groups, mode: 'model', provider: output.provider }
 }

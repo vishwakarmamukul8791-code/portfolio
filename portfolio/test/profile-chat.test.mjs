@@ -125,16 +125,43 @@ test('live adapter uses Gemini first and recovers from a provider outage before 
     return Response.json({ choices: [{ message: { content: output } }] }, { status: gatewayStatus })
   })
   const askSkills = () => answerQuestion(ask, 'Mukul technical skills', [])
-  assert.equal((await askSkills()).mode, 'model')
+  const direct = await askSkills()
+  assert.equal(direct.mode, 'model')
+  assert.equal(direct.provider, 'gemini-direct')
   assert.deepEqual(calls.splice(0), ['generativelanguage.googleapis.com'])
   directStatus = 503
   const recovered = await askSkills()
   assert.equal(recovered.mode, 'model')
+  assert.equal(recovered.provider, 'vercel-gateway')
   assert.deepEqual(recovered.sources, ['Resume · Technical skills'])
   assert.deepEqual(calls.splice(0), ['generativelanguage.googleapis.com', 'ai-gateway.vercel.sh'])
   gatewayStatus = 503
   assert.equal((await askSkills()).mode, 'excerpt')
   assert.deepEqual(calls, ['generativelanguage.googleapis.com', 'ai-gateway.vercel.sh'])
+})
+
+test('experience follow-ups use the employment dates even if generation fails', async () => {
+  let date = new Date('2026-12-11T00:00:00Z')
+  const search = createSearch([...readNotes(notes), ...resume], () => date)
+  const rag = search('mukul know rag?')
+  const offline = async () => { throw new Error('offline') }
+  for (const question of ['how many experience he have', 'How many years of work experience does he have?', 'How long has he been at TCS?', 'Mukul ke paas kitne saal ka experience hai?']) {
+    const answer = await answerQuestion(search, question, rag.groups, offline)
+    assert.match(answer.message, /1 year and 6 months/, question)
+    assert.match(answer.message, /June 2025/)
+    assert.deepEqual(answer.sources, ['Portfolio notes · TCS experience'])
+    assert.equal(answer.provider, undefined)
+  }
+  date = new Date('2027-06-01T00:00:00Z')
+  assert.match((await answerQuestion(search, 'how much experience?', [], offline)).message, /about 2 years/)
+  const skill = await answerQuestion(search, 'How many years of RAG experience does he have?', rag.groups, offline)
+  assert.match(skill.message, /does not specify/)
+  assert.doesNotMatch(skill.message, /June 2025|2 years/)
+  for (const q of ['How much experience does Aakash have?', 'How many years of Java experience does he have?']) {
+    assert.deepEqual((await answerQuestion(search, q, [], offline)).sources, [])
+  }
+  assert.deepEqual((await answerQuestion(search, 'how many experience he have', ['other-person'], offline)).sources, [])
+  assert.equal(search('How many projects did he work on at TCS?').duration, undefined)
 })
 
 test('recruiter prompts select a specific published answer, including the reported wording', async () => {

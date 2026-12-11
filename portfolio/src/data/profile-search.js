@@ -36,6 +36,34 @@ function asksForTcsOverview(key) {
   return words.includes('tcs') && words.every(word => overviewWords.test(word))
 }
 
+const monthNames = 'January February March April May June July August September October November December'.split(' ')
+
+function employmentDuration(note, today) {
+  const start = note?.text.match(/\bsince ([A-Z][a-z]+) (\d{4})\b/)
+  const month = start ? monthNames.indexOf(start[1]) : -1
+  if (month < 0) return null
+  const elapsed = (today.getUTCFullYear() - Number(start[2])) * 12 + today.getUTCMonth() - month
+  if (elapsed < 0) return null
+  const years = Math.floor(elapsed / 12)
+  const months = elapsed % 12
+  const duration = [years && years + (years === 1 ? ' year' : ' years'), months && months + (months === 1 ? ' month' : ' months')].filter(Boolean).join(' and ')
+  const asOf = monthNames[today.getUTCMonth()] + ' ' + today.getUTCFullYear()
+  return 'Mukul started at TCS in ' + start[1] + ' ' + start[2] + '. As of ' + asOf + ', that is ' +
+    (duration ? 'about ' + duration : 'less than a month') + ' of documented professional experience at TCS.'
+}
+
+function durationScope(key) {
+  const duration = /\b(how (?:many|much|long)|years?|yrs?|months?|duration|tenure|yoe|kitn[aei]|saal|mahine)\b/.test(key)
+  const experience = /\b(experience|exp|tenure|yoe|anubhav)\b/.test(key)
+  const timeAtWork = /\b(how long|years?|yrs?|months?|saal|mahine)\b/.test(key) &&
+    /\b(working|worked|work|been|tcs|rag)\b/.test(key)
+  if (!duration || !(experience || timeAtWork)) return ''
+  const words = key.split(' ')
+  const known = /^(how|many|much|long|years?|yrs?|months?|duration|tenure|yoe|kitn[aei]|saal|mahine|paas|anubhav|experience|exp|work|working|worked|been|tcs|professional|total|overall|industry|full|time|relevant|with|as|an|engineer|rag|retrieval|augmented|generation)$/
+  if (words.some(word => !known.test(word))) return 'unknown'
+  return /\brag\b|retrieval augmented generation/.test(key) ? 'rag' : 'employment'
+}
+
 export function readNotes(markdown) {
   return markdown.replace(/\r\n/g, '\n').split(/^## /m).slice(1).flatMap(section => {
     const [title, ...body] = section.trim().split('\n')
@@ -106,7 +134,7 @@ function asksAboutAnotherPerson(q, previous, vocabulary) {
   return Boolean(where && !allowed.test(where[1]) && !/^(it|this|that|one)$/.test(where[1]))
 }
 
-export function createSearch(rows) {
+export function createSearch(rows, now = () => new Date()) {
   const documents = rows.filter(row => row.topic && row.text).map(row => {
     const words = terms(row.text)
     return { ...row, group: topicOf(row), words, titleWords: terms(row.topic) }
@@ -118,10 +146,20 @@ export function createSearch(rows) {
   return (question, previous = []) => {
     const q = question.toLowerCase().trim()
     const key = questionKey(q)
+    const scope = durationScope(key)
     const interview = interviewTopics.get(key) || (/^tell me about mukul[\s?!.]*$/.test(q) ? 'Tell me about Mukul' : null)
     const otherContext = previous.includes('other-person') && !/\bmukul\b/.test(q)
-    if ((!interview || otherContext) && asksAboutAnotherPerson(q, previous, df)) return { message: otherPersonMessage, passages: [], groups: ['other-person'] }
+    const knownQuestion = interview || scope === 'employment' || scope === 'rag'
+    if ((!knownQuestion || otherContext) && asksAboutAnotherPerson(q, previous, df)) return { message: otherPersonMessage, passages: [], groups: ['other-person'] }
     if (privateQuestion.test(q)) return { ...fallback, message: 'I can share Mukul’s hometown and public professional background. Other personal details are outside this chat.' }
+    if (scope) {
+      if (otherContext || scope === 'unknown') return { ...fallback, message: 'I don’t have a verified duration for that question in the portfolio sources.' }
+      const isRag = scope === 'rag'
+      const source = notesByTopic.get(isRag ? 'ResolveIQ' : 'TCS experience')
+      const text = isRag ? 'Mukul used RAG in ResolveIQ. The portfolio does not specify when he started working with RAG or how many years he has used it.' : employmentDuration(source, now())
+      if (!source || !text) return fallback
+      return { passages: [{ ...source, text }], duration: true, canQuote: true, groups: [isRag ? 'resolveiq' : 'tcs'], message: '' }
+    }
     if (hometownQuestion.test(q)) {
       const passages = documents.filter(row => row.group === 'hometown').slice(0, 1)
       const canQuote = terms(q).every(t => ['home','hometown','town','originally','native','place','grew','up','kahan','kahaan','se'].includes(t))
